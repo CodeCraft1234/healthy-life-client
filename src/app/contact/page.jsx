@@ -27,7 +27,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="mt-28 text-black px-4 lg:px-8 py-8">
+    <div className="mt-28 mx-20 text-black px-4 lg:px-8 py-8">
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Contact Info Section */}

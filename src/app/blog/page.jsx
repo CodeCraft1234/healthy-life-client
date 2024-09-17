@@ -1,5 +1,6 @@
 'use client'
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 const Blog = () => {
     const router = useRouter();
@@ -36,7 +37,7 @@ const Blog = () => {
     ];
 
     return (
-        <div className="container mx-auto mt-28 p-4">
+        <div className="mx-20 mt-28 p-4">
 
             <h1 className="text-3xl text-center text-black mt-2 font-bold mb-2">Our Blog</h1>
             <div className="flex flex-wrap">
@@ -68,7 +69,8 @@ const Blog = () => {
                     <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-1">
                         {blogPosts.map((news, index) => (
                             <div key={index} className="border rounded-lg overflow-hidden shadow-lg">
-                                <img className="w-full h-48 object-cover" src={news.image} alt={news.title} />
+                               <Image className="w-full h-48 object-cover" width={800} height={400} src={news.image} alt={news.title} />
+
                                 <div className="p-4">
                                     <h2 className="text-xl font-bold mb-2">{news.title}</h2>
                                     <p className="text-gray-600 mb-4">{news.date}</p>

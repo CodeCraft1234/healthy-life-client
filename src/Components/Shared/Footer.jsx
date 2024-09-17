@@ -1,6 +1,6 @@
-"use client"
+"use client";
 import React, { useEffect, useState } from "react";
-
+import Image from 'next/image';
 import useLogo from "../Hook/useLogo";
 import Link from "next/link";
 
@@ -26,10 +26,12 @@ const Footer = () => {
         <div className="flex items-center w-full justify-center">
           <hr className="border-t-1 border-gray-600 flex-grow" />
           <Link href={"/"}>
-            <img
-              className="h-10 w-16  sm:h-16 sm:w-16 md:h-14 md:w-14 lg:h-24 lg:w-32"
-              src={latestLogo?.photo}
+            <Image
+              className="h-10 w-16 sm:h-16 sm:w-16 md:h-14 md:w-14 lg:h-24 lg:w-32"
+              src={latestLogo?.photo || '/default-logo.png'} // Provide a default image or handle case where logo is not available
               alt="Logo"
+              width={latestLogo?.width || 256} // You should provide the width and height explicitly
+              height={latestLogo?.height || 64} // You should provide the width and height explicitly
             />
           </Link>
           <hr className="border-t-1 border-gray-600 flex-grow" />
@@ -89,10 +91,12 @@ const Footer = () => {
           . All Rights Reserved.
         </p>
         <div className="flex justify-center md:justify-end space-x-4 w-full md:w-auto">
-          <img
+          <Image
             src="https://i.ibb.co/BB35LPk/footer-img1.png"
             alt="COD"
             className="w-84"
+            width={336} // You should provide the width and height explicitly
+            height={84} // You should provide the width and height explicitly
           />
         </div>
       </div>

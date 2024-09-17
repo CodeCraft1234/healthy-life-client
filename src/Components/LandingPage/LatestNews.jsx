@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { useRouter } from 'next/navigation'; // Import Next.js router
+import Image from 'next/image'; // Import Image from next/image
 
 const newsData = [
     {
@@ -70,10 +71,13 @@ const LatestNews = () => {
                         className="bg-white rounded-lg overflow-hidden shadow-lg transform transition-all duration-500 hover:shadow-xl hover:scale-105 flex flex-col"
                     >
                         {/* Image */}
-                        <img
+                        <Image
                             src={news.image}
                             alt={news.title}
-                            className="w-full h-48 sm:h-56 object-cover transition duration-500 ease-in-out transform hover:scale-110"
+                            className="object-cover transition duration-500 ease-in-out transform hover:scale-110"
+                            width={400} // Set width to a fixed value that suits your design
+                            height={250} // Fixed height
+                            layout="responsive" // Ensures the image maintains aspect ratio
                         />
                         {/* Content */}
                         <div className="p-4 sm:p-6 flex flex-col flex-grow">

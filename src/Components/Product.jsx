@@ -1,9 +1,9 @@
 'use client';
-
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image'; // Import Image from next/image
 import ProductCard from './Shared/ProductsCard';
 
 const categories = [
@@ -116,7 +116,7 @@ const Product = () => {
             {filteredProducts.length === 0 ? (
                 <div className="text-center text-red-500 text-xl">No data available</div>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
                     {filteredProducts?.map(product => (
                         <ProductCard key={product._id} item={product}></ProductCard>
                     ))}
@@ -140,7 +140,13 @@ const Product = () => {
                                 cart.map((item, index) => (
                                     <div key={index} className="flex items-center mb-4">
                                         <Link href={`/productDetails/${item._id || item.id}`} className="flex flex-col h-full">
-                                            <img className="w-16 h-16 rounded-full object-cover mr-4" src={item.image} alt={item.title} />
+                                            <Image
+                                                className="w-16 h-16 rounded-full object-cover mr-4"
+                                                src={item.image}
+                                                alt={item.title}
+                                                width={64} // Set fixed width
+                                                height={64} // Set fixed height
+                                            />
                                         </Link>
                                         <div className="flex-grow">
                                             <Link href={`/productDetails/${item._id || item.id}`} className="flex flex-col h-full">

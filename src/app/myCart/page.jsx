@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import useAxiosPublic from "@/Components/Hook/useAxiosPublic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 
 const MyCart = () => {
@@ -38,6 +39,7 @@ const MyCart = () => {
     );
     setCartItems(updatedCartItems);
     localStorage.setItem("shokhercart", JSON.stringify(updatedCartItems));
+
   };
 
   const handleDelete = (id) => {
@@ -77,7 +79,7 @@ const MyCart = () => {
             console.log(res.data);
 
             // Clear local storage cart data after successful order
-            localStorage.removeItem("cart");
+            localStorage.removeItem("shokhercart");
 
             // Store the order data in local storage under the name "my_orders"
             let myOrders = JSON.parse(localStorage.getItem("my_orders")) || [];
@@ -92,7 +94,7 @@ const MyCart = () => {
                 timer: 4000
             });
 
-            router.push("/order-success", {
+            router.push("/orderSuccess", {
                 state: { orderId, totalAmount },
             });
         })
@@ -243,11 +245,14 @@ const MyCart = () => {
               {cartItems.map((cart) => (
                 <tr key={cart._id}>
                   <td className="border p-2">
-                    <img
-                      className="h-16 rounded-2xl w-16"
-                      src={cart.image}
-                      alt=""
-                    />
+                  <Image
+  className="h-16 w-16 rounded-2xl object-cover"
+  src={cart.image}
+  alt="Cart image"
+  width={64}   // Equivalent to h-16 in Tailwind (16 * 4 = 64px)
+  height={64}  // Equivalent to w-16 in Tailwind
+/>
+
                   </td>
                   <td className="border p-2">{cart.price}</td>
                   <td className="justify-center mt-5 p-2 flex items-center space-x-2">

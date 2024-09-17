@@ -17,8 +17,8 @@ export default function DashboardLayout({ children }) {
   return (
     <div className={inter.className}>
       <div className="flex relative">
+        {/* Sidebar */}
         <div className="absolute md:static lg:w-auto grid top-0 gap-8 lg:gap-8 z-10">
-          {/* Sidebar */}
           <Dashboard showSidebar={showSidebar} />
           <div
             className="absolute right-0 top-0 text-right lg:hidden"
@@ -29,6 +29,8 @@ export default function DashboardLayout({ children }) {
             </button>
           </div>
         </div>
+
+        {/* Main content */}
         <div className="bg-gray-200 lg:ml-44 min-h-screen rounded-lg w-full lg:col-span-2">
           <main>{children}</main>
         </div>

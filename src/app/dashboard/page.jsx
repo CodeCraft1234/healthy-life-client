@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import BarChartComponent from "@/Components/Shared/BarChartComponent";
 import PieChartComponent from "@/Components/Shared/PieChartComponent";
@@ -6,10 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-
 const Dashboard = () => {
-  const [orders,setOrders] = useState([]); // Assuming useOrders returns an array of orders
-  const [products,setProducts] = useState([]); // Assuming useProducts returns an array of products
+  const [orders, setOrders] = useState([]); // Assuming useOrders returns an array of orders
+  const [products, setProducts] = useState([]); // Assuming useProducts returns an array of products
   const router = useRouter();
 
   useEffect(() => {
@@ -27,17 +26,17 @@ const Dashboard = () => {
   }, []);
 
   useEffect(() => {
-    const fetchOrders = async () => {
+    const fetchProducts = async () => {
       try {
         const res = await fetch(`https://shokher-bazar.vercel.app/products`);
         const data = await res.json();
         setProducts(data);
       } catch (error) {
-        console.error('Error fetching orders:', error);
+        console.error('Error fetching products:', error);
       }
     };
 
-    fetchOrders();
+    fetchProducts();
   }, []);
 
   // Step 1: Extract phone numbers from orders
@@ -53,8 +52,8 @@ const Dashboard = () => {
   const [totalSales, setTotalSales] = useState(0);
 
   const handleOrderClick = (title) => {
-    router.push(`/dashboard/admin/orders/${title}`);
-  }
+    router.push(`/dashboard/orderDetails/${title}`);
+  };
 
   useEffect(() => {
     // Function to calculate today's total sales
@@ -127,7 +126,7 @@ const Dashboard = () => {
       setTotalOrderQuantity(totalQuantity);
       setTodayOrderQuantity(todayQuantity);
     };
--
+
     // Call the function to calculate total and today's order quantities
     calculateTotalOrderQuantity();
   }, [orders]);
@@ -138,15 +137,13 @@ const Dashboard = () => {
   };
 
   const orderss = [
-    { title: "New Order",status:'New', count: countOrdersByStatus("New"), icon: "🆕" },
-    { title: "Pending Order",status:'Pending', count: countOrdersByStatus("Pending"), icon: "⏳" },
-    { title: "Approved Order",status:'Approved', count: countOrdersByStatus("Approved"), icon: "✅" },
-    { title: "Packaging Order",status:'Packaging', count: countOrdersByStatus("Packaging"), icon: "📦" },
-    { title: "Shipment Order",status:'Shipment', count: countOrdersByStatus("Shipment"), icon: "🚚" },
-    { title: "Delivered Order",status:'Delivered', count: countOrdersByStatus("Delivered"), icon: "😀" },
+    { title: "New Order", status: 'New', count: countOrdersByStatus("New"), icon: "🆕" },
+    { title: "Pending Order", status: 'Pending', count: countOrdersByStatus("Pending"), icon: "⏳" },
+    { title: "Approved Order", status: 'Approved', count: countOrdersByStatus("Approved"), icon: "✅" },
+    { title: "Packaging Order", status: 'Packaging', count: countOrdersByStatus("Packaging"), icon: "📦" },
+    { title: "Shipment Order", status: 'Shipment', count: countOrdersByStatus("Shipment"), icon: "🚚" },
+    { title: "Delivered Order", status: 'Delivered', count: countOrdersByStatus("Delivered"), icon: "😀" },
   ];
-
-
 
   const pieChartData = [
     { name: 'New', value: countOrdersByStatus('New') },
@@ -163,11 +160,10 @@ const Dashboard = () => {
   ];
 
   const barChartData2 = [
-   
     { name: 'Today Orders', value: todayOrderQuantity },
     { name: 'Total Orders', value: totalOrderQuantity },
-  
   ];
+
   const barChartData3 = [
     { name: 'Total Customers', value: totalUniquePhoneNumbers },
     { name: 'Total Products', value: products.length }
@@ -176,70 +172,67 @@ const Dashboard = () => {
   return (
     <section className="">
 
-      <div className=" px-4 pt-8 pb-4 ">
+      <div className="px-4 pt-8 pb-4">
         <div className="">
           <dl className="grid grid-cols-2 gap-4 lg:grid-cols-6 md:grid-cols-3">
-            <Link href={"/dashboard/todayOrders"} className="text-center">
+            <Link href="/dashboard/todayOrders" className="text-center">
               <div className="flex flex-col rounded-lg bg-blue-50 px-4 py-8">
-                <dt className="text-lg font-medium text-gray-500">Today's Sales</dt>
+                <dt className="text-md font-medium text-gray-500">Today's Sales</dt>
                 <dd className="font-extrabold text-blue-600">৳ {todayTotalSales}</dd>
               </div>
             </Link>
-            <Link href={"/dashboard/todayOrders"} className="text-center">
+            <Link href="/dashboard/todayOrders" className="text-center">
               <div className="flex flex-col rounded-lg bg-blue-50 px-4 py-8">
-                <dt className="text-lg font-medium text-gray-500">Today's Orders</dt>
+                <dt className="text-md font-medium text-gray-500">Today's Orders</dt>
                 <dd className="font-extrabold text-blue-600">{todayOrderQuantity}</dd>
               </div>
             </Link>
-            <Link href={"/dashboard/customers"} className="text-center">
+            <Link href="/dashboard/customers" className="text-center">
               <div className="flex flex-col rounded-lg bg-blue-50 px-4 py-8">
-                <dt className="text-lg font-medium text-gray-500">All Customers</dt>
+                <dt className="text-md font-medium text-gray-500">All Customers</dt>
                 <dd className="font-extrabold text-blue-600">{totalUniquePhoneNumbers}</dd>
               </div>
             </Link>
-            <Link href={"/dashboard/allOrders"} className="text-center">
+            <Link href="/dashboard/allOrders" className="text-center">
               <div className="flex flex-col rounded-lg bg-blue-50 px-4 py-8">
-                <dt className="text-lg font-medium text-gray-500">Total Sales</dt>
+                <dt className="text-md font-medium text-gray-500">Total Sales</dt>
                 <dd className="font-extrabold text-blue-600">৳ {totalSales}</dd>
               </div>
             </Link>
-            <Link href={"/dashboard/allOrders"} className="text-center">
+            <Link href="/dashboard/allOrders" className="text-center">
               <div className="flex flex-col rounded-lg bg-blue-50 px-4 py-8">
-                <dt className="text-lg font-medium text-gray-500">Total Orders</dt>
+                <dt className="text-md font-medium text-gray-500">Total Orders</dt>
                 <dd className="font-extrabold text-blue-600">{totalOrderQuantity}</dd>
               </div>
             </Link>
-            <Link href={"/dashboard/allProducts"} className="text-center">
+            <Link href="/dashboard/allProducts" className="text-center">
               <div className="flex flex-col rounded-lg bg-blue-50 px-4 py-8">
-                <dt className="text-lg font-medium text-gray-500">Total Products</dt>
+                <dt className="text-md font-medium text-gray-500">Total Products</dt>
                 <dd className="font-extrabold text-blue-600">{products.length}</dd>
               </div>
             </Link>
           </dl>
         </div>
 
-<div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4  pt-4 pb-4  ">
-
-            {orderss.map((order, index) => (
-                <div
-                    key={index}
-                    className="bg-gray-800 text-white rounded-lg p-6 flex flex-col items-center justify-between"
-                    onClick={() => handleOrderClick(order.status)}
-                >
-                    <div className="text-4xl mb-2">{order.icon}</div>
-                    <div className="text-lg font-semibold mb-4 text-center">{order.title}</div>
-                    <button className="bg-red-500 text-white rounded-full py-2 px-6">
-                        + {order.count}
-                    </button>
-                </div>
-            ))}
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 pb-4">
+          {orderss.map((order, index) => (
+            <div
+              key={index}
+              className="bg-gray-800 text-white rounded-lg p-6 flex flex-col items-center justify-between"
+              onClick={() => handleOrderClick(order.status)}
+            >
+              <div className="text-4xl mb-2">{order.icon}</div>
+              <div className="text-lg font-semibold mb-4 text-center">{order.title}</div>
+              <button className="bg-red-500 text-white rounded-full py-2 px-6">
+                + {order.count}
+              </button>
+            </div>
+          ))}
         </div>
 
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4  pb-4  ">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 pb-4">
           <div className="bg-white p-3 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold ">Orders by Status</h3>
-
+            <h3 className="text-lg font-semibold">Orders by Status</h3>
             <PieChartComponent data={pieChartData} />
           </div>
           <div className="bg-white p-8 rounded-lg shadow-md">
@@ -247,11 +240,11 @@ const Dashboard = () => {
             <BarChartComponent data={barChartData} />
           </div>
           <div className="bg-white p-8 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold mb-4">Sales Overview</h3>
+            <h3 className="text-lg font-semibold mb-4">Orders Overview</h3>
             <BarChartComponent data={barChartData2} />
           </div>
           <div className="bg-white p-8 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold mb-4">Sales Overview</h3>
+            <h3 className="text-lg font-semibold mb-4">Customers and Products</h3>
             <BarChartComponent data={barChartData3} />
           </div>
         </div>

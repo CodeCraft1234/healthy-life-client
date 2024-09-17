@@ -1,9 +1,11 @@
-'use client'
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-
+import Image from 'next/image'; // Import Image from next/image
+import ProductCard from '../Shared/ProductsCard';
 
 const categories = [
     { name: 'All Pack', key: 'all' },
@@ -107,28 +109,9 @@ const OurProduct = () => {
             {filteredProducts.length === 0 ? (
                 <div className="text-center text-red-500 text-xl">No data available</div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                     {filteredProducts.map(product => (
-                        <div key={product.id} className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                            <div className="relative group">
-                                <Link href={`/productDetails/${product._id || product.id}`}>
-                                    <img className="w-full h-48 object-cover transition duration-500 ease-in-out transform hover:scale-110" src={product.image} alt={product.title} />
-                                </Link>
-                                <button onClick={() => handleFavourite(product)} className="absolute top-2 right-2 bg-gray-100 text-gray-800 p-2 rounded-full hover:bg-yellow-500 hover:text-white transition-all duration-300">
-                                    <i className="fas fa-heart"></i>
-                                </button>
-                            </div>
-                            <div className="p-4">
-                                <h3 className="text-xl font-semibold mb-2 hover:text-yellow-500 transition-all duration-300">{product.title}</h3>
-                                <p className="text-gray-600 mb-4">{truncateText(product.description, 100)}</p>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-yellow-500 font-bold">{product.price}</span>
-                                    <button onClick={() => addToCart(product)} className="bg-yellow-500 text-black font-bold py-2 px-4 rounded-full hover:text-white transition-all duration-300 flex items-center">
-                                        <i className="fas fa-shopping-cart mr-2"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                       <ProductCard key={product._id} item={product}></ProductCard>
                     ))}
                 </div>
             )}
@@ -149,7 +132,13 @@ const OurProduct = () => {
                                 cart.map((item, index) => (
                                     <div key={index} className="flex items-center mb-4">
                                         <Link href={`/productDetails/${item._id || item.id}`} className="flex flex-col h-full">
-                                            <img className="w-16 h-16 rounded-full object-cover mr-4" src={item.image} alt={item.title} />
+                                            <Image 
+                                                src={item.image}
+                                                alt={item.title}
+                                                width={64} // Use appropriate width
+                                                height={64} // Use appropriate height
+                                                className="rounded-full object-cover mr-4"
+                                            />
                                         </Link>
                                         <div className="flex-grow">
                                             <Link href={`/productDetails/${item._id || item._id}`} className="flex flex-col h-full">

@@ -1,15 +1,27 @@
 'use client';
 
-import { useState, useEffect } from 'react'; // Import useState and useEffect from React
-import { FaPhoneAlt } from "react-icons/fa";
+import { useState, useEffect } from 'react'; 
+import { FaCartPlus, FaEye, FaHeart, FaPhoneAlt, FaRegUserCircle } from "react-icons/fa";
+import { useRouter } from 'next/navigation';
+import Swal from 'sweetalert2';
+import Link from 'next/link';
+import ProductCard from '../Shared/ProductsCard';
+import Image from 'next/image';
 
 const ProductDetails = ({ params }) => {
     const { productId } = params;
+    const [product, setProduct] = useState(null);
+    const [selectedImage, setSelectedImage] = useState(null); 
+    const [feedbacks,setFeedback]=useState()
+    const [feed, setFeed] = useState([]);
+    const [selectedRating, setSelectedRating] = useState(0);
+    const [averageRating, setAverageRating] = useState(0);
+    const [totalRatings, setTotalRatings] = useState(0);
+    const router = useRouter();
+    const [products,setProducts] = useState();
+    const [related, setRelated] = useState([]);
 
-    const [product, setProduct] = useState(null); // State to store product data
-    const [selectedImage, setSelectedImage] = useState(null); // State to store selected image
-    const [error, setError] = useState(null); // State to store errors
-
+  
     useEffect(() => {
         const fetchProduct = async () => {
             try {
@@ -19,54 +31,153 @@ const ProductDetails = ({ params }) => {
                 }
                 const productData = await res.json();
                 setProduct(productData);
-                setSelectedImage(productData.image); // Set the main image as the default selected image
+                setSelectedImage(productData.image); 
+    
+                const ress = await fetch(`https://shokher-bazar.vercel.app/feedbacks`);
+                const data = await ress.json();
+                setFeedback(data);
+    
+                const resss = await fetch(`https://shokher-bazar.vercel.app/products`);
+                const dataa = await resss.json();
+                setProducts(dataa);
+                  
+                const filteredFeed = data.filter(feedback => feedback.id === productId);
+                setFeed(filteredFeed);
+                console.log(data, filteredFeed);
+    
+                if (data && filteredFeed.length > 0) {
+                    const totalRatings = filteredFeed.length;
+                    const averageRating = filteredFeed.reduce((acc, feedback) => acc + feedback.rating, 0) / totalRatings;
+            
+                    setTotalRatings(totalRatings);
+                    setAverageRating(averageRating);
+                }
+    
+                const filtered = dataa
+                    .filter(product => product.category === productData.category)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date)) 
+                    .slice(0, 10); // Get the latest 10 products
+                setRelated(filtered);
             } catch (err) {
-                setError(err.message);
+                console.error(err);
             }
         };
-
+    
         fetchProduct();
-    }, [productId]);
-
-    if (error) {
-        return <p>Error: {error}</p>;
-    }
+    }, [productId, feedbacks, products, product?.category]);
+    
 
     if (!product) {
         return <p>Loading...</p>;
     }
 
-    const { image, discount, subImages, price, brand, short, title, _id } = product;
+   
+    const { image, discount, subImages, price,category, brand, short, title, _id } = product;
+    //////////////////////////////////////////////////////////////////////////
 
-    // Handle adding product to the cart (dummy function for now)
-    const handleCart = (id, title, price, short, image) => {
-        console.log(`Added ${title} to the cart!`);
+  const handleRatingClick = (rating) => {
+    setSelectedRating(rating);
+  };
+
+  const handleSubmitted = (e) => {
+    e.preventDefault();
+    const textareaValue = e.target.textarea.value;
+    const submissionDate = new Date().toISOString().split("T")[0];
+
+    const body = {
+      id:_id,
+      textarea: textareaValue,
+      rating: selectedRating,
+      submissionDate, // Just the date without time
     };
+    console.log(body)
+    fetch("https://shokher-bazar.vercel.app/feedbacks", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        router.push(location.state ? location.state : `/productDetails/${ProductDetails._id}`);
+        console.log(data);
+        if (data.insertedId) {
+          Swal.fire({
+            position: "top-end",
+            title: "Success",
+            text: "Feedback sent successfully",
+            icon: "success",
+            confirmButtonText: "Cool",
+          });
+          // Clear textarea after successful submission
+          e.target.textarea.value = "";
+          setSelectedRating(0);
+        }
+      });
+  };
+
+  // Function to handle adding a product to cart
+  const handleCart = (id, title, price, short, image) => {
+    const cartItem = { id, title, price, short, image };
+    let cart = localStorage.getItem("shokhercart");
+
+    try {
+      cart = cart ? JSON.parse(cart) : [];
+    } catch (error) {
+      console.error("Error parsing cart from localStorage:", error);
+      cart = [];
+    }
+
+    cart.push(cartItem);
+    localStorage.setItem("shokhercart", JSON.stringify(cart));
+
+    // Dispatch custom event to update the cart badge
+    const event = new Event('cart-updated');
+    window.dispatchEvent(event);
+
+    // Use the router to navigate
+    router.push("/myCart");
+  };
+
+
+  const ratings = [1, 2, 3, 4, 5].map(stars => ({
+    stars,
+    count: feed.filter(feedback => feedback.rating === stars).length
+  }));
 
     return (
-        <div className="mt-44">
+        <div className="mt-0">
             <div className="overflow-hidden">
                 <div className="grid grid-cols-1 lg:grid-cols-7">
                     {/* Left side with thumbnails */}
                     <div className="grid grid-cols-4 md:grid-cols-4 order-2 lg:order-1 md:order-2 sm:grid-cols-2 lg:grid-cols-1 lg:col-span-1">
-                        {subImages?.map((img, index) => (
-                            <img
-                                key={index}
-                                src={img}
-                                alt={`Thumbnail ${index + 1}`}
-                                className="cursor-pointer lg:h-28 h-24 md:h-36 md:mx-auto md:w-44 w-full rounded-lg sm:w-48 border-2 border-gray-300 hover:border-blue-500"
-                                onClick={() => setSelectedImage(img)} // Change selected image on thumbnail click
-                            />
-                        ))}
+
+                    {subImages?.map((img, index) => (
+    <Image
+        key={index}
+        src={img}
+        alt={`Thumbnail ${index + 1}`}
+        className="cursor-pointer lg:h-28 h-24 md:h-36 md:mx-auto md:w-44 w-full rounded-lg sm:w-48 border-2 border-gray-300 hover:border-blue-500"
+        width={200}
+        height={200}
+    />
+))}
+
+
+
+                      
                     </div>
 
                     {/* Right side with selected image */}
                     <div className="lg:col-span-3 order-1 lg:order-2 md:order-1 sm:col-span-2 items-center">
-                        <img
-                            src={selectedImage}
-                            alt="Selected"
-                            className="w-full h-72 rounded-lg md:h-[450px] lg:h-[500px] border-2 bg-gray-500 border-gray-300"
-                        />
+                    <Image
+    src={selectedImage}
+    alt="Selected"
+    className="w-full h-72 rounded-lg md:h-[450px] lg:h-[500px] border-2 bg-gray-500 border-gray-300"
+    width={500}
+    height={500}
+/>
                     </div>
 
                     {/* Product details */}
@@ -86,18 +197,19 @@ const ProductDetails = ({ params }) => {
                                 )}
                             </div>
                             <div className="flex py-5 justify-start gap-9">
-                                <button
-                                    onClick={() => handleCart(_id, title, price, short, image)}
-                                    className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-1/2"
-                                >
-                                    <span className="mr-2">&#128722;</span> অর্ডার করুন
-                                </button>
-                                <button
-                                    onClick={() => handleCart(_id, title, price, short, image)}
-                                    className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-1/2"
-                                >
-                                    Buy now
-                                </button>
+                            <button
+    onClick={() => handleCart(_id, title, price, short, image)}
+    className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-1/2"
+>
+    <span className="mr-2">&#128722;</span> অর্ডার করুন
+</button>
+<button
+    onClick={() => handleCart(_id, title, price, short, image)}
+    className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-1/2"
+>
+    Buy now
+</button>
+
                             </div>
                             <div className="py-3">
                                 <button className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-full">
@@ -114,7 +226,190 @@ const ProductDetails = ({ params }) => {
                     </div>
                 </div>
             </div>
+
             {/* /////////////////////////////////////////////////////////////////// */}
+            <div>
+            <div className="rounded-lg px-10   bg-white sm:order-2 md:order-2 md:col-span-2 lg:order-2 lg:col-span-2">
+               
+                    <div className="">
+
+    <div className="grid lg:grid-cols-4 gap-10 my-3 justify-between   items-center">
+        <div className=" lg:col-span-3 w-full lg:p-4  ">
+      <div className="flex items-center mb-2">
+        <div className="text-3xl font-semibold text-gray-800">{averageRating.toFixed(1)}</div>
+        <div className="ml-2 px-2 py-1 text-lg font-medium text-yellow-500 bg-yellow-100 rounded">
+          {averageRating >= 4 ? 'Excellent' : averageRating >= 3 ? 'Good' : 'Average'}
+        </div>
+      </div>
+      <div className="flex items-center mb-4">
+        <div className="flex items-center">
+          {Array.from({ length: 5 }, (_, i) => (
+            <svg
+              key={i}
+              className={`w-6 h-6 ${i < Math.round(averageRating) ? 'text-yellow-500' : 'text-gray-300'}`}
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.97a1 1 0 00.95.69h4.174c.969 0 1.372 1.24.588 1.81l-3.382 2.455a1 1 0 00-.363 1.118l1.287 3.97c.3.921-.755 1.688-1.54 1.118l-3.383-2.455a1 1 0 00-1.176 0L5.79 18.058c-.784.57-1.84-.197-1.54-1.118l1.287-3.97a1 1 0 00-.363-1.118L1.791 9.397c-.784-.57-.38-1.81.588-1.81h4.174a1 1 0 00.95-.69l1.286-3.97z" />
+            </svg>
+          ))}
+        </div>
+        <div className="ml-2 text-gray-600">{totalRatings} ratings</div>
+      </div>
+      <div>
+  {ratings
+    .sort((a, b) => b.stars - a.stars) // Sort ratings in descending order
+    .map((rating) => (
+      <div key={rating.stars} className="flex items-center mb-1">
+        <div className="flex items-center w-24">
+          {Array.from({ length: 5 }, (_, i) => (
+            <svg
+              key={i}
+              className={`w-4 h-4 ${i < rating.stars ? 'text-yellow-500' : 'text-gray-300'}`}
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.97a1 1 0 00.95.69h4.174c.969 0 1.372 1.24.588 1.81l-3.382 2.455a1 1 0 00-.363 1.118l1.287 3.97c.3.921-.755 1.688-1.54 1.118l-3.383-2.455a1 1 0 00-1.176 0L5.79 18.058c-.784.57-1.84-.197-1.54-1.118l1.287-3.97a1 1 0 00-.363-1.118L1.791 9.397c-.784-.57-.38-1.81.588-1.81h4.174a1 1 0 00.95-.69l1.286-3.97z" />
+            </svg>
+          ))}
+        </div>
+        <div className="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-yellow-500"
+            style={{ width: `${(rating.count / totalRatings) * 100}%` }}
+          ></div>
+        </div>
+        <div className="ml-2 text-gray-600">{rating.count}</div>
+      </div>
+    ))}
+</div>
+
+        </div>
+
+        <div>
+<button className=" bg-red-600 p-2 rounded-lg text-white font-bold" onClick={()=>document.getElementById('my_modal_3').showModal()}>Add Your Review</button>
+             <dialog id="my_modal_3" className="modal">
+  <div className="modal-box bg-blue-200">
+    <form method="dialog ">
+      {/* if there is a button in form, it will close the modal */}
+      <button className="btn btn-sm btn-circle  absolute right-2 top-2">✕</button>
+    </form>
+    <div className="">
+      <h2 className="text-center text-3xl font-bold">
+        <span className="text-[#ff9f0d]">Pl</span>ease share your feedback
+      </h2>
+
+      <span className="flex justify-center py-4">How was your experience?</span>
+      <div className="flex space-x-3 justify-center">
+        {[1, 2, 3, 4, 5].map((rating) => (
+          <button
+            key={rating}
+            type="button"
+            title={`Rate ${rating} stars`}
+            aria-label={`Rate ${rating} stars`}
+            className={`${
+              rating <= selectedRating ? "text-yellow-500" : "text-gray-400"
+            } w-10 h-10`}
+            onClick={() => handleRatingClick(rating)}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+            </svg>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex justify-center mt-10">
+        <form onSubmit={handleSubmitted}>
+          <div className="flex gap-6 mb-5">
+          </div>
+          <div>
+            <textarea
+              placeholder="Give Your Feedback"
+              name="textarea"
+              className="textarea bg-white textarea-bordered textarea-lg w-full max-w-md"
+            ></textarea>
+          </div>
+
+          <div className="text-center mt-5">
+            <button method="dialog"
+              className="btn btn-outline bg-blue-700 hover:bg-red-600 text-white rounded-lg"
+              type="submit"
+            >
+              Submit
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+            </dialog>
+        </div>
+    </div>
+
+                {
+                feed.map(feedback => (
+      <div className="my-5 border-b-2 pb-5 border-gray-300" key={feedback._id}>
+      <div className="flex justify-start gap-1 items-center">
+        <h1 className="text-base font-bold text-black">
+          <FaRegUserCircle />
+        </h1>
+        <h1 className="text-base mr-10">User</h1>
+        <div className="rating rating-sm">
+          {[...Array(5)].map((_, index) => (
+            <input
+              key={index}
+              type="radio"
+              name={`rating-${feedback._id}`}
+              className={`opacity-0 absolute ${
+                feedback.rating >= index + 1 ? 'checked' : ''
+              }`}
+              readOnly
+            />
+          ))}
+          <div className="flex">
+            {[...Array(5)].map((_, index) => (
+              <svg
+                key={index}
+                className={`w-4 h-4 fill-current ${
+                  feedback.rating >= index + 1 ? 'text-yellow-500' : 'text-gray-400'
+                }`}
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 2c-.3 0-.5.1-.7.3l-4.5 6.5-6.4.9c-.4.1-.7.5-.7.9 0 .4.3.8.6.9l5 3.9-1.5 6c-.1.3 0 .6.2.9.2.3.5.4.8.4.1 0 .2 0 .3-.1L12 18l5.2 3c.1 0 .2.1.3.1.3 0 .6-.1.8-.4.2-.3.3-.6.2-.9l-1.5-6 5-3.9c.3-.2.6-.5.6-.9s-.3-.8-.7-.9l-6.4-.9-4.5-6.5c-.2-.2-.4-.3-.7-.3z"
+                />
+              </svg>
+            ))}
+          </div>
+        </div>
+      </div>
+      <h1 className="text-base text-red-400 font-bold">{feedback.textarea}</h1>
+    </div>
+                  ))
+                 }
+
+             </div>
+             </div>
+            </div>
+
+            {/* ///////////////////////////////////////////////// */}
+
+            <div className="mx-4 py-3">
+            <h1 className="text-xl font-bold ">Related Products</h1>
+            <div className="grid grid-cols-2 lg:grid-cols-5 md:grid-cols-4 gap-3">
+            {related.map((item) => (
+                <ProductCard key={item._id} item={item} />
+                  ))}
+
+            </div>
+        </div>
+            
         </div>
     );
 };

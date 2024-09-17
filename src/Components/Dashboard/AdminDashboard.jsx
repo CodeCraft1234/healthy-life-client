@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { useContext, useEffect, useState } from "react";
+'use client'
+import { useContext } from "react";
 import { MdOutlinePayments, MdPeopleOutline } from "react-icons/md";
 import { BsCartCheckFill, BsCartPlusFill } from "react-icons/bs";
 import { AiOutlineSetting } from "react-icons/ai";
@@ -8,14 +8,16 @@ import { IoIosLogOut } from "react-icons/io";
 import Head from "next/head";
 import Image from "next/image"; // For optimized image handling in Next.js
 import { AuthContext } from "@/Components/AuthProvider";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import useLogo from "@/Components/Hook/useLogo";
+import Link from "next/link";
 
 const AdminDashboard = () => {
   const logo = useLogo();
   const router = useRouter();
+  const pathname = usePathname(); // Get the current path
   const { user, logOut } = useContext(AuthContext);
-  
+
   const handleLogOut = async () => {
     try {
       await logOut();
@@ -27,9 +29,7 @@ const AdminDashboard = () => {
 
   const getButtonClass = (path) => {
     return `w-full mb-2 text-start py-2 px-1 rounded-lg focus:outline-none ${
-      router.pathname === path
-        ? "bg-blue-500 text-white"
-        : "text-white hover:bg-red-700"
+      pathname === path ? "bg-blue-500 text-white" : "text-white hover:bg-red-700"
     }`;
   };
 
@@ -46,14 +46,18 @@ const AdminDashboard = () => {
       <div className="w-[150px]">
 
         <div className="flex items-center justify-center mb-8">
-
-        <Link href="/">
-          <img
-            className="h-10 w-24 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
-            src={logo[0]?.photo}
-            alt="Logo"
-          />
-        </Link>
+          <Link href="/">
+          
+              <Image onClick={handleLogoClick}
+                className="mt-2"
+                src={logo[0]?.photo || "/default-logo.png"} // Use a default image or handle missing image case
+                alt="Logo"
+                width={96} // Adjust width to your needs
+                height={72} // Adjust height to your needs
+                layout="intrinsic" // or 'fixed' if you want fixed size
+              />
+       
+          </Link>
         </div>
 
         <nav>

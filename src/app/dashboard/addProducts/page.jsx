@@ -101,7 +101,7 @@ const AddProduct = () => {
               {...register('title', { required: true })}
               type="text"
               placeholder="Enter product title"
-              className="mt-1 input input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+              className="mt-1 input px-3 py-1 rounded-sm input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
             />
             {errors.title && <span className="text-red-500 text-sm">Title is required</span>}
           </div>
@@ -111,7 +111,7 @@ const AddProduct = () => {
             <input
               {...register('image', { required: true })}
               type="file"
-              className="mt-1 file-input file-input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+              className="mt-1 file-input px-3 py-0.5 file-input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
             />
             {errors.image && <span className="text-red-500 text-sm">Image is required</span>}
           </div>
@@ -123,7 +123,7 @@ const AddProduct = () => {
             <input
               {...register('image1')}
               type="file"
-              className="mt-1 file-input file-input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+              className="mt-1 file-input px-3 py-0.5 file-input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
             />
           </div>
           <div>
@@ -131,7 +131,7 @@ const AddProduct = () => {
             <input
               {...register('image2')}
               type="file"
-              className="mt-1 file-input file-input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+              className="mt-1 file-input px-3 py-0.5 file-input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
             />
           </div>
           <div>
@@ -139,7 +139,7 @@ const AddProduct = () => {
             <input
               {...register('image3')}
               type="file"
-              className="mt-1 file-input file-input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+              className="mt-1 file-input px-3 py-0.5 file-input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
             />
           </div>
         </div>
@@ -152,7 +152,7 @@ const AddProduct = () => {
               type="number"
               step="0.01"
               placeholder="Enter product price"
-              className="mt-1 input input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+              className="mt-1 input px-3 py-1 input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
             />
             {errors.price && <span className="text-red-500 text-sm">Price is required</span>}
           </div>
@@ -163,7 +163,7 @@ const AddProduct = () => {
               type="number"
               step="0.01"
               placeholder="Enter discount percentage"
-              className="mt-1 input input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+              className="mt-1 input px-3 py-1 input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
             />
           </div>
           <div>
@@ -172,7 +172,7 @@ const AddProduct = () => {
               {...register('brand', { required: true })}
               type="text"
               placeholder="Enter product brand"
-              className="mt-1 input input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+              className="mt-1 input px-3 py-1 input-bordered w-full bg-white border-black text-base font-medium text-gray-700"
             />
             {errors.brand && <span className="text-red-500 text-sm">Brand is required</span>}
           </div>
@@ -182,7 +182,7 @@ const AddProduct = () => {
           <label className="block text-sm font-medium text-gray-700">Category</label>
           <select
             {...register('category', { required: true })}
-            className="mt-1 select select-bordered w-full bg-white border-black text-base font-medium text-gray-700"
+            className="mt-1 select px-3 py-1 select-bordered w-full bg-white border-black text-base font-medium text-gray-700"
           >
             <option disabled value="allPack">All Pack</option>
             <option value="চুলের যত্ন">চুলের যত্ন</option>

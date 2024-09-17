@@ -1,6 +1,7 @@
-'use client'
+'use client';
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image'; // Import Image from next/image
 
 const products = [
     { id: 1, image: 'https://i.ibb.co/D7dm8F2/hair-oil.webp', title: 'Shine Your Hair', description: '* one Order call away', buttonText: '100% ORGANIC', buttonClass: 'bg-yellow-400' },
@@ -21,7 +22,13 @@ const OrganicProduct = () => {
             {/* Left side large image */}
             <div className="relative h-full lg:col-span-2">
                 <div className="relative w-full h-[300px] md:h-[350px] lg:h-[420px]">
-                    <img src={products[0].image} alt={products[0].title} className="w-full h-full object-cover rounded-lg" />
+                    <Image
+                        src={products[0].image}
+                        alt={products[0].title}
+                        className="w-full h-full object-cover rounded-lg"
+                        layout="fill"
+                        objectFit="cover"
+                    />
                     <div className="absolute inset-0 bg-black bg-opacity-50 flex flex-col justify-center items-center text-center text-white p-4 rounded-lg">
                         <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold">{products[0].title}</h1>
                         <p className="mt-2 text-sm sm:text-base">{products[0].description}</p>
@@ -39,7 +46,13 @@ const OrganicProduct = () => {
                 {products.slice(1, 3).map(product => (
                     <div key={product.id} className="relative h-1/2">
                         <div className="relative w-full h-[180px] md:h-[200px]">
-                            <img src={product.image} alt={product.title} className="w-full h-full object-cover rounded-lg" />
+                            <Image
+                                src={product.image}
+                                alt={product.title}
+                                className="w-full h-full object-cover rounded-lg"
+                                layout="fill"
+                                objectFit="cover"
+                            />
                             <div className="absolute inset-0 bg-black bg-opacity-50 flex flex-col justify-center items-center text-center text-white p-4 rounded-lg">
                                 <h2 className="text-lg sm:text-xl md:text-2xl font-bold">{product.title}</h2>
                                 <p className="mt-2 text-sm sm:text-base">{product.description}</p>
@@ -57,7 +70,13 @@ const OrganicProduct = () => {
             {/* Right side single image */}
             <div className="relative h-full lg:col-span-1">
                 <div className="relative w-full h-[300px] md:h-[350px] lg:h-[420px]">
-                    <img src={products[3].image} alt={products[3].title} className="w-full h-full object-cover rounded-lg" />
+                    <Image
+                        src={products[3].image}
+                        alt={products[3].title}
+                        className="w-full h-full object-cover rounded-lg"
+                        layout="fill"
+                        objectFit="cover"
+                    />
                     <div className="absolute inset-0 bg-black bg-opacity-50 flex flex-col justify-center items-center text-center text-white p-4 rounded-lg">
                         <h2 className="text-lg sm:text-xl md:text-2xl font-bold">{products[3].title}</h2>
                         <p className="mt-2 text-sm sm:text-base">{products[3].description}</p>

@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import React from 'react';
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import Image from 'next/image'; // Import Image from next/image
 
 // Dynamically import react-slick with SSR disabled
 const Slider = dynamic(() => import("react-slick"), { ssr: false });
@@ -81,7 +82,14 @@ const ClientReview = () => {
                     {reviews.map(review => (
                         <div key={review.id} className="p-2">
                             <div className="relative">
-                                <img src={review.image} alt={`Client ${review.id}`} className="w-full h-56 md:h-72 rounded-lg" />
+                                <Image
+                                  src={review.image}
+                                  alt={`Client ${review.id}`}
+                                  className="w-full h-56 md:h-72 rounded-lg"
+                                  width={500} // Adjust width to your needs
+                                  height={400} // Adjust height to your needs
+                                  layout="responsive" // Adjust layout to your needs
+                                />
                                 <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-300 bg-black bg-opacity-50 hover:bg-opacity-80">
                                     <div className="text-white text-center p-4">
                                         <p className="text-sm md:text-lg font-semibold">{review.name}</p>
