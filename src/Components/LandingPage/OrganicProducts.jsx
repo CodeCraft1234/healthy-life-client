@@ -18,7 +18,7 @@ const OrganicProduct = () => {
     };
 
     return (
-        <div className="mx-5 sm:mx-10 md:mx-16 lg:mx-28 grid gap-5 my-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-5 mt-28 sm:mx-10 md:mx-16 lg:mx-28 grid gap-5 my-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
             {/* Left side large image */}
             <div className="relative h-full lg:col-span-2">
                 <div className="relative w-full h-[300px] md:h-[350px] lg:h-[420px]">

@@ -1,5 +1,5 @@
 'use client'
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { MdOutlinePayments, MdPeopleOutline } from "react-icons/md";
 import { BsCartCheckFill, BsCartPlusFill } from "react-icons/bs";
 import { AiOutlineSetting } from "react-icons/ai";
@@ -14,6 +14,18 @@ import Link from "next/link";
 
 const AdminDashboard = () => {
   const logo = useLogo();
+  const [latestLogo, setLatestLogo] = useState(null);
+
+  useEffect(() => {
+    if (logo && logo.length > 0) {
+      const sortedLogo = [...logo].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+      );
+      const latest = sortedLogo[0];
+      setLatestLogo(latest);
+    }
+  }, [logo]);
+
   const router = useRouter();
   const pathname = usePathname(); // Get the current path
   const { user, logOut } = useContext(AuthContext);
@@ -33,9 +45,6 @@ const AdminDashboard = () => {
     }`;
   };
 
-  const handleLogoClick = () => {
-    router.push("/"); // Navigate to home programmatically
-  };
 
   return (
     <div className="overflow-y-auto text-start h-screen">
@@ -46,18 +55,15 @@ const AdminDashboard = () => {
       <div className="w-[150px]">
 
         <div className="flex items-center justify-center mb-8">
-          <Link href="/">
-          
-              <Image onClick={handleLogoClick}
-                className="mt-2"
-                src={logo[0]?.photo || "/default-logo.png"} // Use a default image or handle missing image case
-                alt="Logo"
-                width={96} // Adjust width to your needs
-                height={72} // Adjust height to your needs
-                layout="intrinsic" // or 'fixed' if you want fixed size
-              />
-       
-          </Link>
+        <Link href="/">
+          <Image
+            className="h-10 w-24 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
+            src={latestLogo?.photo || '/default-logo.png'} // Provide a default image or handle case where logo is not available
+            alt="Logo"
+            width={112} // Provide width
+            height={40} // Provide height
+          />
+        </Link>
         </div>
 
         <nav>
@@ -90,6 +96,12 @@ const AdminDashboard = () => {
               <button className={getButtonClass("/dashboard/customers")}>
                 <MdPeopleOutline className="text-xl inline-block mr-2" />
                 Customers
+              </button>
+            </Link>
+            <Link href="/dashboard/pixelCodes">
+              <button className={getButtonClass("/dashboard/pixelCodes")}>
+                <MdPeopleOutline className="text-xl inline-block mr-2" />
+                Pixel Setup
               </button>
             </Link>
             <Link href="/dashboard/settings">

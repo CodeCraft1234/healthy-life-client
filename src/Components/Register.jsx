@@ -9,15 +9,18 @@ import { useForm } from "react-hook-form";
 import Link from "next/link";
 import { useRouter } from "next/navigation"; // Use next/navigation for useRouter in App directory
 import useLogo from "./Hook/useLogo";
+import axios from "axios";
+import useAxiosPublic from "./Hook/useAxiosPublic";
 
 const image_hosting_key = "6fbc3358bbb1a92b78e2dee0f5ca1b94";
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
 const Register = () => {
 
+  const AxiosPublic=useAxiosPublic()
+
   const { createUser,user, updateProfiles } = useContext(AuthContext);
 
-  console.log(user);
 
   const router = useRouter(); // Initialize useRouter
 
@@ -50,7 +53,7 @@ const Register = () => {
         const userInfo = { email, name, photo, date, role: "user" };
         console.log(date);
 
-        AxiosPublic.post("/users", userInfo).then((res) => {
+        axios.post("https://shokher-bazar.vercel.app/users", userInfo).then((res) => {
           console.log(res.data);
         });
 

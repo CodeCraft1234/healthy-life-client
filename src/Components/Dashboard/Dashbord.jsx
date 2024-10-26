@@ -1,8 +1,11 @@
+import { useContext } from "react";
 import AdminDashboard from "./AdminDashboard";
+import { AuthContext } from "../AuthProvider";
 
 
 
 const Dashboard = ({ showSidebar }) => {
+
 
 
   return (
@@ -12,6 +15,7 @@ const Dashboard = ({ showSidebar }) => {
           } md:block`}
         >
           <ul className="menu  text-center text-base">
+            
                <AdminDashboard></AdminDashboard> 
           </ul>
         </div>

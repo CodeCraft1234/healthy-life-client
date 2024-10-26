@@ -5,7 +5,7 @@ import Login from "@/Components/Login";
 
 const page = () => {
     return (
-        <div>
+        <div className="mt-44">
             <Login></Login>
         </div>
     );

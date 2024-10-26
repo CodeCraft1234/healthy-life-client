@@ -18,11 +18,9 @@ const MyCart = () => {
   const router = useRouter();
 
   useEffect(() => {
-    // Retrieve cart items from localStorage
     const storedCart = localStorage.getItem("shokhercart");
     if (storedCart) {
       const parsedCart = JSON.parse(storedCart);
-      // Initialize quantity for each item if not already present
       const cartWithQuantity = parsedCart.map((item) => ({
         ...item,
         quantity: item.quantity || 1,
@@ -57,7 +55,6 @@ const MyCart = () => {
     e.preventDefault();
     const orderId = `DN${Math.floor(Math.random() * 1000) + 500}`;
 
-    // Use the English date directly
     const englishDate = new Date()
 
     const orderData = {
@@ -70,7 +67,7 @@ const MyCart = () => {
         totalAmount,
         orderId,
         status:"New",
-        date: englishDate // Include the English date in the order data
+        date: englishDate 
     };
 
     // Post data to AxiosPublic
@@ -78,10 +75,8 @@ const MyCart = () => {
         .then(res => {
             console.log(res.data);
 
-            // Clear local storage cart data after successful order
             localStorage.removeItem("shokhercart");
 
-            // Store the order data in local storage under the name "my_orders"
             let myOrders = JSON.parse(localStorage.getItem("my_orders")) || [];
             myOrders.push(orderData);
             localStorage.setItem("my_orders", JSON.stringify(myOrders));

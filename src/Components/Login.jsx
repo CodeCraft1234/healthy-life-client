@@ -5,13 +5,14 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import toast from 'react-hot-toast';
 import auth from './firebase.config'; // Ensure this is correctly configured
 import { AuthContext } from './AuthProvider';
+import { useRouter } from 'next/navigation';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   // Destructure only the signIn function if it's used; otherwise, remove unused functions
   const { signIn,user } = useContext(AuthContext);
-
+  const router = useRouter(); 
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
@@ -21,7 +22,8 @@ const Login = () => {
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      toast.success('Login successful!');
+      toast.success("User created successfully");
+      router.push("/dashboard"); // Redirect to home page after successful registration
     } catch (error) {
       console.error('Login error:', error); // Log error to console for debugging
       toast.error(`Login failed: ${error.message}`);
@@ -29,8 +31,8 @@ const Login = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto p-8 bg-white rounded-lg shadow-md">
-      <h1 className="text-3xl font-bold mb-6 text-center">Login{user?.email}</h1>
+    <div className="w-full mt-44 mb-20 max-w-md mx-auto p-8 bg-white rounded-lg shadow-md">
+      <h1 className="text-3xl font-bold mb-6 text-center">Login</h1>
       <form onSubmit={handleLogin}>
         <div className="mb-4">
           <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>

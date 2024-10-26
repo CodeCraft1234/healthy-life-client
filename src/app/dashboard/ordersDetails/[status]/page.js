@@ -1,4 +1,4 @@
-'use client'
+
 import OrderDetails from '@/Components/Shared/OrderDetails';
 import React from 'react';
 
@@ -14,3 +14,11 @@ const page = ({params}) => {
 };
 
 export default page;
+
+export async function generateStaticParams() {
+  const posts = await fetch(`https://shokher-bazar.vercel.app/orders`).then((res) => res.json())
+ 
+  return posts.map((post) => ({
+    status: post.status.toString(),
+  }))
+}

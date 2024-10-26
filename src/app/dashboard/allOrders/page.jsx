@@ -5,24 +5,23 @@ import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import axios, { Axios } from 'axios';
 
 const AllOrders = () => {
   const [orders, setOrders] = useState([]);
   const [sortOption, setSortOption] = useState('');
   const [activeDropdown, setActiveDropdown] = useState(null);
   const router = useRouter();
-  const AxiosPublic = useAxiosPublic();
 
-  // Memoize fetchOrders function
   const fetchOrders = useCallback(async () => {
     try {
-      const response = await AxiosPublic.get("https://shokher-bazar.vercel.app/orders");
+      const response = await axios.get("https://shokher-bazar.vercel.app/orders");
       setOrders(response.data);
     } catch (error) {
       console.error("Error fetching orders:", error);
       toast.error("Failed to fetch orders");
     }
-  }, [AxiosPublic]);
+  }, []);
 
   useEffect(() => {
     fetchOrders(); // Fetch orders when component mounts
@@ -34,15 +33,15 @@ const AllOrders = () => {
       text: 'Do you want to cancel this order?',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes, Delete it!',
+      confirmButtonText: 'Yes, cancel it!',
       cancelButtonText: 'No, keep it',
     });
 
     if (result.isConfirmed) {
       try {
-        await AxiosPublic.delete(`https://shokher-bazar.vercel.app/orders/${orderId}`);
-        setOrders((prevOrders) => prevOrders.filter((order) => order._id !== orderId));
+        await axios.delete(`https://shokher-bazar.vercel.app/orders/${orderId}`);
         toast.success('Order cancelled successfully');
+        fetchOrders(); // Refetch orders after canceling
       } catch (error) {
         console.error('Error cancelling order:', error);
         toast.error('Failed to cancel order');
@@ -56,9 +55,9 @@ const AllOrders = () => {
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
-      await AxiosPublic.patch(`https://shokher-bazar.vercel.app/orders/${orderId}`, { status: newStatus });
-      await fetchOrders(); // Refetch orders to reflect the updated status
+      await axios.patch(`https://shokher-bazar.vercel.app/orders/${orderId}`, { status: newStatus });
       toast.success("Order status updated successfully");
+      fetchOrders(); // Refetch orders after updating status
     } catch (error) {
       console.error("Error updating order status:", error);
       toast.error("Failed to update order status");
@@ -75,13 +74,13 @@ const AllOrders = () => {
       return dateB - dateA;
     }
 
-    return dateB - dateA;
+    return dateB - dateA; // Default: latest first
   });
 
-  const totalAmount = orders.reduce((sum, order) => sum + order.totalAmount, 0);
+  const totalAmount = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0); // Ensure totalAmount is valid
 
   const openOrderDetails = (orderId) => {
-    router.push(`/order-details/${orderId}`);
+    router.push(`/searchOrders/${orderId}`);
   };
 
   const toggleDropdown = (orderId) => {
@@ -157,7 +156,7 @@ const AllOrders = () => {
                       <option value="Delivered">Delivered</option>
                     </select>
                   </td>
-                  <td className="px-4 border border-gray-500 py-2 relative">
+                  <td className="px-4 border border-gray-500 py-2 ">
                     <button
                       onClick={() => toggleDropdown(order._id)}
                       className="focus:outline-none"
@@ -166,12 +165,15 @@ const AllOrders = () => {
                     </button>
                     {activeDropdown === order._id && (
                       <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
+                        <Link href={`/dashboard/searchOrders/${order._id}`}>
                         <button
-                          onClick={() => { openOrderDetails(order._id); toggleDropdown(order._id); }}
+                          
                           className="block w-full text-left px-4 py-2 text-black hover:bg-gray-100"
                         >
                           View
                         </button>
+                        </Link>
+                       
                         <button
                           onClick={() => { handleCancelOrder(order._id); toggleDropdown(order._id); }}
                           className="block w-full text-left px-4 py-2 text-black hover:bg-gray-100"

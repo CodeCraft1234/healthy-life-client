@@ -32,6 +32,7 @@ const OrderDetails = ({ params }) => {
     }, [AxiosPublic]); // Dependency on AxiosPublic
 
     // Handle changing order status
+    
     const handleStatusChange = async (orderId, newStatus) => {
         try {
             // Make the PATCH request to update the status
@@ -104,3 +105,12 @@ const OrderDetails = ({ params }) => {
 };
 
 export default OrderDetails;
+
+export async function generateStaticParams() {
+    const posts = await fetch(`https://shokher-bazar.vercel.app/orders/${productId}`).then((res) => res.json())
+   
+    return posts.map((post) => ({
+      id: post._id.toString(),
+    }))
+  }
+

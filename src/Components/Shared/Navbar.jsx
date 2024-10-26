@@ -55,7 +55,7 @@ const NavBar = () => {
 
   useEffect(() => {
     if (searchQuery) {
-      const filteredProducts = products.filter((product) =>
+      const filteredProducts = products?.filter((product) =>
         product.title.toLowerCase().includes(searchQuery.toLowerCase())
       );
       setSuggestions(filteredProducts);
@@ -167,15 +167,18 @@ const NavBar = () => {
         )}
 
         {/* Logo */}
+        
         <Link href="/">
-          <Image
-            className="h-10 w-24 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
+       
+        <Image
+            className="h-10 w-24 p-1 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
             src={latestLogo?.photo || '/default-logo.png'} // Provide a default image or handle case where logo is not available
             alt="Logo"
             width={112} // Provide width
             height={40} // Provide height
           />
         </Link>
+       
       </div>
 
       <div className="navbar-center hidden ml-10 lg:flex justify-center items-center space-x-5">
@@ -207,7 +210,7 @@ const NavBar = () => {
           >
             <CiSearch className="h-5 w-5" />
           </button>
-          {suggestions.length > 0 && (
+          {suggestions?.length > 0 && (
             <div className="absolute z-10 mt-2 w-full lg:w-[400px] bg-white border border-gray-200 rounded-md shadow-lg">
               <ul className="max-h-60 overflow-auto">
                 {suggestions.map((product) => (
@@ -354,6 +357,7 @@ const NavBar = () => {
             </Link>
           )}
         </div>
+        
       </div>
     </div>
   );

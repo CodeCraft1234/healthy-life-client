@@ -1,4 +1,3 @@
-
 import ProductDetails from "@/Components/Products/ProductsDetails";
 
 export async function generateMetadata({ params }) {
@@ -30,7 +29,7 @@ export async function generateMetadata({ params }) {
 const page = ({ params }) => {
   
     return (
-        <div className="mt-44">
+        <div className="mt-28">
         <ProductDetails params={params}></ProductDetails>
         </div>
     );

@@ -3,11 +3,16 @@ import React, { useEffect, useState } from "react";
 import Image from 'next/image';
 import useLogo from "../Hook/useLogo";
 import Link from "next/link";
+import { FaPhoneAlt } from "react-icons/fa";
+import useNumbers from "../Hook/useNumber";
 
 const Footer = () => {
   const logo = useLogo();
-  const [logos, setLogos] = useState();
   const [latestLogo, setLatestLogo] = useState(null);
+
+  const links = useNumbers();
+  const [latestLinks, setLatestLinks] = useState(null);
+
 
   useEffect(() => {
     if (logo && logo.length > 0) {
@@ -15,25 +20,38 @@ const Footer = () => {
         (a, b) => new Date(b.date) - new Date(a.date)
       );
       const latest = sortedLogo[0];
-      setLogos(sortedLogo);
       setLatestLogo(latest);
     }
-  }, [logo, setLogos]);
+  }, [logo]);
+
+  useEffect(() => {
+    if (links && links.length > 0) {
+      const sortedLinks = [...links].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+      );
+      const latest = sortedLinks[0];
+      setLatestLinks(latest);
+    }
+  }, [links]);
+
 
   return (
-    <footer className="bg-green-600 px-28 text-white py-10">
+    <footer className="bg-white px-28 text-black py-10">
       <div className="container mx-auto flex flex-col items-center mb-10">
         <div className="flex items-center w-full justify-center">
           <hr className="border-t-1 border-gray-600 flex-grow" />
-          <Link href={"/"}>
-            <Image
-              className="h-10 w-16 sm:h-16 sm:w-16 md:h-14 md:w-14 lg:h-24 lg:w-32"
-              src={latestLogo?.photo || '/default-logo.png'} // Provide a default image or handle case where logo is not available
-              alt="Logo"
-              width={latestLogo?.width || 256} // You should provide the width and height explicitly
-              height={latestLogo?.height || 64} // You should provide the width and height explicitly
-            />
-          </Link>
+         
+        <Link href="/">
+       
+        <Image
+            className="h-10 w-24 p-1 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
+            src={latestLogo?.photo || '/default-logo.png'} // Provide a default image or handle case where logo is not available
+            alt="Logo"
+            width={256} // Provide width
+            height={64} // Provide height
+          />
+        </Link>
+      
           <hr className="border-t-1 border-gray-600 flex-grow" />
         </div>
       </div>
@@ -49,7 +67,10 @@ const Footer = () => {
           <p>
             For any kind of information <br /> call this number:
           </p>
-          <p className="text-yellow-500 font-bold">01407-010352</p>
+          <div className="flex md:hidden items-center text-red-800">
+          <FaPhoneAlt className="mr-2" />
+          +88{latestLinks?.facebookID}
+        </div>
         </div>
         <div className="w-full md:w-1/4 mb-6 md:mb-0 text-center md:text-left">
           <h5 className="font-bold text-xl mb-2">OPENING HOURS</h5>

@@ -15,6 +15,7 @@ const Dashboard = () => {
     const fetchOrders = async () => {
       try {
         const res = await fetch(`https://shokher-bazar.vercel.app/orders`);
+        if (!res.ok) throw new Error('Failed to fetch orders');
         const data = await res.json();
         setOrders(data);
       } catch (error) {
@@ -29,6 +30,7 @@ const Dashboard = () => {
     const fetchProducts = async () => {
       try {
         const res = await fetch(`https://shokher-bazar.vercel.app/products`);
+        if (!res.ok) throw new Error('Failed to fetch products');
         const data = await res.json();
         setProducts(data);
       } catch (error) {
@@ -70,7 +72,7 @@ const Dashboard = () => {
             orderDate < new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000)
           );
         })
-        .reduce((acc, order) => acc + order.totalAmount, 0);
+        .reduce((acc, order) => acc + (parseFloat(order.totalAmount) || 0), 0); // Ensure totalAmount is valid
 
       // Update state with today's total sales
       setTodayTotalSales(todaySales);
@@ -79,7 +81,7 @@ const Dashboard = () => {
     // Function to calculate total sales
     const calculateTotalSales = () => {
       // Sum totalAmount for all orders
-      const total = orders.reduce((acc, order) => acc + order.totalAmount, 0);
+      const total = orders.reduce((acc, order) => acc + (parseFloat(order.totalAmount) || 0), 0); // Ensure totalAmount is valid
 
       // Update state with total sales
       setTotalSales(total);
@@ -90,7 +92,6 @@ const Dashboard = () => {
     calculateTotalSales();
   }, [orders]); // Execute when orders change
 
-  //////////////////////////////////////
   const [totalOrderQuantity, setTotalOrderQuantity] = useState(0);
   const [todayOrderQuantity, setTodayOrderQuantity] = useState(0);
 
@@ -104,10 +105,12 @@ const Dashboard = () => {
 
       // Iterate through each order
       orders.forEach((order) => {
-        // Iterate through each item in the cartItems array of the order
-        order.cartItems.forEach((item) => {
-          totalQuantity += item.quantity;
-        });
+        // Ensure cartItems is an array before iterating
+        if (Array.isArray(order?.cartItems)) {
+          order.cartItems.forEach((item) => {
+            totalQuantity += parseFloat(item?.quantity) || 0; // Parse and fallback to 0
+          });
+        }
 
         // Check if the order date is today
         const orderDate = new Date(order.date);
@@ -115,21 +118,24 @@ const Dashboard = () => {
           orderDate >= startOfToday &&
           orderDate < new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000)
         ) {
-          // Iterate through each item in the cartItems array of the order
-          order.cartItems.forEach((item) => {
-            todayQuantity += item.quantity;
-          });
+          // Ensure cartItems is an array before iterating for today's orders
+          if (Array.isArray(order?.cartItems)) {
+            order.cartItems.forEach((item) => {
+              todayQuantity += parseFloat(item?.quantity) || 0; // Parse and fallback to 0
+            });
+          }
         }
       });
 
       // Update states with total order quantity and today's order quantity
-      setTotalOrderQuantity(totalQuantity);
-      setTodayOrderQuantity(todayQuantity);
+      setTotalOrderQuantity(totalQuantity.toFixed(0)); // Convert to fixed-point notation
+      setTodayOrderQuantity(todayQuantity.toFixed(0)); // Convert to fixed-point notation
     };
 
     // Call the function to calculate total and today's order quantities
     calculateTotalOrderQuantity();
   }, [orders]);
+
 
   // Function to filter orders by status and count them
   const countOrdersByStatus = (status) => {
@@ -178,7 +184,7 @@ const Dashboard = () => {
             <Link href="/dashboard/todayOrders" className="text-center">
               <div className="flex flex-col rounded-lg bg-blue-50 px-4 py-8">
                 <dt className="text-md font-medium text-gray-500">Today's Sales</dt>
-                <dd className="font-extrabold text-blue-600">৳ {todayTotalSales}</dd>
+                <dd className="font-extrabold text-blue-600">৳ {parseFloat(todayTotalSales).toFixed(0)}</dd>
               </div>
             </Link>
             <Link href="/dashboard/todayOrders" className="text-center">
@@ -196,7 +202,7 @@ const Dashboard = () => {
             <Link href="/dashboard/allOrders" className="text-center">
               <div className="flex flex-col rounded-lg bg-blue-50 px-4 py-8">
                 <dt className="text-md font-medium text-gray-500">Total Sales</dt>
-                <dd className="font-extrabold text-blue-600">৳ {totalSales}</dd>
+                <dd className="font-extrabold text-blue-600">৳ {parseFloat(totalSales).toFixed(0)}</dd>
               </div>
             </Link>
             <Link href="/dashboard/allOrders" className="text-center">

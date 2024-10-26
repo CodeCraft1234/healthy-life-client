@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react'; 
-import { FaCartPlus, FaEye, FaHeart, FaPhoneAlt, FaRegUserCircle } from "react-icons/fa";
+import { FaPhoneAlt, FaRegUserCircle } from "react-icons/fa";
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
-import Link from 'next/link';
 import ProductCard from '../Shared/ProductsCard';
 import Image from 'next/image';
+import axios from 'axios';
 
 const ProductDetails = ({ params }) => {
     const { productId } = params;
@@ -20,6 +20,12 @@ const ProductDetails = ({ params }) => {
     const router = useRouter();
     const [products,setProducts] = useState();
     const [related, setRelated] = useState([]);
+
+
+    const [deliveryCharge, setDeliveryCharge] = useState(100);
+    const [name, setName] = useState("");
+    const [phone, setPhone] = useState("");
+    const [address, setAddress] = useState("");
 
   
     useEffect(() => {
@@ -100,7 +106,7 @@ const ProductDetails = ({ params }) => {
     })
       .then((res) => res.json())
       .then((data) => {
-        router.push(location.state ? location.state : `/productDetails/${ProductDetails._id}`);
+        router.push(location.state ? location.state : `/productDetails/${productId}`);
         console.log(data);
         if (data.insertedId) {
           Swal.fire({
@@ -146,8 +152,64 @@ const ProductDetails = ({ params }) => {
     count: feed.filter(feedback => feedback.rating === stars).length
   }));
 
+
+  const handleDeliveryChange = (charge) => {
+    setDeliveryCharge(charge);
+  };
+
+  const handleOrderSubmit = async (e) => {
+    e.preventDefault();
+    const orderId = `DN${Math.floor(Math.random() * 1000) + 500}`;
+
+    const englishDate = new Date()
+
+    const orderData = {
+        name,
+        phone,
+        address,
+        cartItems:product,
+        deliveryCharge,
+        subTotal:price,
+        totalAmount:price + deliveryCharge,
+        orderId,
+        status:"New",
+        date: englishDate 
+    };
+
+    axios.post('https://shokher-bazar.vercel.app/orders', orderData)
+        .then(res => {
+
+            localStorage.removeItem("shokhercart");
+
+            let myOrders = JSON.parse(localStorage.getItem("my_orders")) || [];
+            myOrders.push(orderData);
+            localStorage.setItem("my_orders", JSON.stringify(myOrders));
+
+            Swal.fire({
+                icon: "success",
+                title: "Success!",
+                text: "Your order has been successfully placed. Our staff will contact you soon.",
+                showConfirmButton: false,
+                timer: 1000
+            });
+
+            router.push("/orderSuccess", {
+                state: { orderId, totalAmount:price + deliveryCharge },
+            });
+        })
+        .catch(err => {
+            console.error("Error occurred while placing order:", err);
+            Swal.fire({
+                icon: "error",
+                title: "Error!",
+                text: "Failed to place order. Please try again later.",
+                showConfirmButton: true,
+            });
+        });
+}
+
     return (
-        <div className="mt-0">
+        <div className="mt-0 mx-10">
             <div className="overflow-hidden">
                 <div className="grid grid-cols-1 lg:grid-cols-7">
                     {/* Left side with thumbnails */}
@@ -184,7 +246,8 @@ const ProductDetails = ({ params }) => {
                     <div className="lg:col-span-3 order-3 lg:order-3 md:order-3 sm:col-span-2">
                         <div className="p-4">
                             <h2 className="font-bold text-black text-lg mb-2">{title}</h2>
-                            <p><span className="font-bold">Description:</span> {short}</p>
+                            <p><span className="font-bold text-xl text-red-600">Description</span></p>
+       <p className="text-justify mb-4 bg-white" dangerouslySetInnerHTML={{ __html: short }}></p>
                             <div className="flex py-5 justify-start gap-5">
                                 <h1>Brand: <span className="text-blue-500 font-bold">{brand}</span></h1>
                                 <h1>Sold by: <span className="text-blue-500 font-bold">{brand} Official</span></h1>
@@ -226,6 +289,99 @@ const ProductDetails = ({ params }) => {
                     </div>
                 </div>
             </div>
+
+
+            <div className="bg-gray-100 p-6 mx-4 rounded-lg ">
+          <h2 className="text-lg text-black font-bold  mb-4">
+            অর্ডারটি কনফার্ম করতে আপনার নাম, ঠিকানা, মোবাইল নাম্বার, দিয়ে{" "}
+            <span className="text-red-600">অর্ডার কনফার্ম করুন </span>বাটনে ক্লিক
+            করুন
+          </h2>
+          <form className="space-y-4 text-black " onSubmit={handleOrderSubmit}>
+  <div>
+    <label className="block text-left text-sm font-medium">আপনার নাম</label>
+    <input
+      type="text"
+      placeholder="আপনার নাম"
+      className="w-full p-2 border border-gray-300 rounded bg-white"
+      value={name}
+      onChange={(e) => setName(e.target.value)}
+      required
+    />
+  </div>
+  <div>
+  <label className="block text-sm text-left font-medium">
+    আপনার মোবাইল নাম্বার
+  </label>
+  <input
+    type="number"
+    placeholder="আপনার মোবাইল নাম্বার"
+    className="w-full p-2 border border-gray-300 rounded bg-white"
+    value={phone}
+    onChange={(e) => {
+      const inputPhone = e.target.value;
+      // Remove any non-numeric characters
+      const numericPhone = inputPhone.replace(/\D/g, '');
+      // Limit to 11 digits
+      const limitedPhone = numericPhone.slice(0, 11);
+      // Update state
+      setPhone(limitedPhone);
+    }}
+    required
+  />
+</div>
+
+  <div>
+    <label className="block text-left text-sm font-medium">
+      আপনার সম্পূর্ণ ঠিকানা
+    </label>
+    <input
+      type="text"
+      placeholder="আপনার সম্পূর্ণ ঠিকানা"
+      className="w-full p-2 border border-gray-300 rounded bg-white"
+      value={address}
+      onChange={(e) => setAddress(e.target.value)}
+      required
+    />
+  </div>
+  <div className="space-y-4">
+    <h3 className="text-sm text-black text-left font-medium mb-2">কুরিয়ার চার্জ</h3>
+    <div className="flex flex-col md:flex-row md:space-x-4">
+  <label className={`flex items-center ${deliveryCharge === 100 ? 'bg-green-300' : 'bg-gray-100 hover:bg-gray-200'} transition-colors duration-300 p-4 rounded-lg shadow-md cursor-pointer`}>
+    <input
+      type="radio"
+      name="delivery"
+      checked={deliveryCharge === 100}
+      onChange={() => handleDeliveryChange(100)}
+      className="mr-2 bg-black"
+    />
+    <span className="text-gray-700 font-semibold">
+      ঢাকার বাইরে 100 টাকা
+    </span>
+  </label>
+  <label className={`flex items-center ${deliveryCharge === 60 ? 'bg-green-300' : 'bg-white hover:bg-gray-200'} transition-colors duration-300 p-4 rounded-lg shadow-md cursor-pointer mt-4 md:mt-0`}>
+    <input
+      type="radio"
+      name="delivery"
+      checked={deliveryCharge === 60}
+      onChange={() => handleDeliveryChange(60)}
+      className="mr-2  bg-white"
+    />
+    <span className="text-gray-700 font-semibold">
+      ঢাকার ভিতরে 60 টাকা
+    </span>
+  </label>
+</div>
+
+  </div>
+  <button
+    type="submit"
+    className="w-full bg-red-600 text-white p-2 rounded hover:bg-red-900"
+  >
+    অর্ডার কনফার্ম করুন
+  </button>
+</form>
+        </div>
 
             {/* /////////////////////////////////////////////////////////////////// */}
             <div>
