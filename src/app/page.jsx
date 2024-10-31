@@ -1,4 +1,5 @@
-import React from 'react';
+'use client'
+import React, { useEffect, useState } from 'react';
 import AlwaysOrganic from '@/Components/LandingPage/AlwaysOrganic';
 import Banner from '@/Components/LandingPage/Banner';
 import ClientReview from '@/Components/LandingPage/ClientReview';
@@ -9,8 +10,21 @@ import Services from '@/Components/LandingPage/Services';
 import MetaPixel from '@/Components/metaPixel';
 import Product from '@/Components/Product';
 import '@fortawesome/fontawesome-free/css/all.min.css'; // Import Font Awesome CSS
+import useNumbers from '@/Components/Hook/useNumber';
 
 const FloatingButtons = () => {
+    const logo = useNumbers();
+    const [latestLogo, setLatestLogo] = useState(null);
+    useEffect(() => {
+      if (logo && logo.length > 0) {
+        const sortedLogo = [...logo].sort(
+          (a, b) => new Date(b.date) - new Date(a.date)
+        );
+        const latest = sortedLogo[0];
+        setLatestLogo(latest);
+      }
+    }, [logo]);
+
     return (
         <div className="fixed bottom-4 right-4 flex flex-col space-y-3">
             {/* WhatsApp Button */}
@@ -37,12 +51,13 @@ const FloatingButtons = () => {
 
             {/* Call Button */}
             <a
-                href="tel:+8801834828538" // Phone number for calling
-                className="bg-blue-800 text-white p-3 rounded-full shadow-lg hover:bg-blue-900 transition duration-300 flex items-center justify-center"
-                aria-label="Call"
-            >
-                <i className="fas fa-phone-alt text-xl"></i> {/* Font Awesome Phone icon */}
-            </a>
+  href={`tel:+88${latestLogo?.facebookID || ""}`} // Fallback to empty string if facebookID is missing
+  className="bg-blue-800 text-white p-3 rounded-full shadow-lg hover:bg-blue-900 transition duration-300 flex items-center justify-center"
+  aria-label="Call"
+>
+  <i className="fas fa-phone-alt text-xl"></i> {/* Font Awesome Phone icon */}
+</a>
+
         </div>
     );
 };
@@ -51,7 +66,7 @@ const HomePage = () => {
     return (
         <div className='min-h-screen'>
             <MetaPixel />
-         
+            <Banner></Banner>
             <Services />
             <Product />
             <OrganicProduct />

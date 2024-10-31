@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useContext, useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
@@ -10,22 +10,26 @@ import { useRouter } from 'next/navigation';
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  // Destructure only the signIn function if it's used; otherwise, remove unused functions
-  const { signIn,user } = useContext(AuthContext);
-  const router = useRouter(); 
+  const { signIn, user } = useContext(AuthContext);
+  const router = useRouter();
+
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      // If signIn is available in context, use it. Otherwise, fallback to Firebase's signInWithEmailAndPassword
+      // Attempt to log in with either signIn from context or Firebase auth
       if (signIn) {
-        await signIn(email, password); // Ensure this matches the expected context method
+        await signIn(email, password); 
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      toast.success("User created successfully");
-      router.push("/dashboard"); // Redirect to home page after successful registration
+      
+      // Show success notification
+      toast.success("Login successful!");
+
+      // Redirect to dashboard after successful login
+      router.push('/dashboard');
     } catch (error) {
-      console.error('Login error:', error); // Log error to console for debugging
+      console.error('Login error:', error); 
       toast.error(`Login failed: ${error.message}`);
     }
   };

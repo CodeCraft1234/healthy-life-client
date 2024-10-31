@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic'; // import dynamic
 import Swal from 'sweetalert2';
 import { useForm } from 'react-hook-form';
@@ -9,6 +9,7 @@ const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
 import 'react-quill/dist/quill.snow.css'; // Import styles
 
 import useAxiosPublic from '../Hook/useAxiosPublic';
+import useCategory from '../Hook/useCategory';
 
 const AddProduct = () => {
   const { register, handleSubmit, formState: { errors }, setValue } = useForm();
@@ -17,6 +18,8 @@ const AddProduct = () => {
   const AxiosPublic = useAxiosPublic();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [short, setDescription] = useState('');
+
+  const category = useCategory()
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -38,22 +41,11 @@ const AddProduct = () => {
     try {
       const image = await uploadImage(data.image[0]);
 
-      const subImages = [];
-      if (data.image1.length > 0) {
-        const subImage1 = await uploadImage(data.image1[0]);
-        subImages.push(subImage1);
-      }
-      if (data.image2.length > 0) {
-        const subImage2 = await uploadImage(data.image2[0]);
-        subImages.push(subImage2);
-      }
-
       const { title, price, category, brand, discount } = data;
       const body = {
         title,
         currentTime,
         image,
-        subImages,
         short,
         price,
         category,
@@ -81,7 +73,7 @@ const AddProduct = () => {
   };
 
   return (
-    <div className="px-4 py-3">
+    <div className="px-4 border border-gray-400 rounded-lg py-3">
       <h2 className="text-3xl font-bold mb-6 text-center text-black">Add Product</h2>
 
       <form className="rounded-lg space-y-8" onSubmit={handleSubmit(onSubmit)}>
@@ -108,24 +100,7 @@ const AddProduct = () => {
           </div>
         </div>
 
-        <div className="flex justify-around items-center gap-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Sub Image 1 {'(Optional)'}</label>
-            <input
-              {...register('image1')}
-              type="file"
-              className="mt-1 p-2 file-input file-input-bordered w-full bg-white border border-gray-300 text-base font-medium text-gray-700"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Sub Image 2 {'(Optional)'}</label>
-            <input
-              {...register('image2')}
-              type="file"
-              className="mt-1 p-2 file-input file-input-bordered w-full bg-white border border-gray-300 text-base font-medium text-gray-700"
-            />
-          </div>
-        </div>
+
 
         <div className="grid lg:grid-cols-3 gap-6">
           <div>
@@ -161,16 +136,15 @@ const AddProduct = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700">Category</label>
+          <label className="block text-sm font-medium text-gray-700">Category</label>  
           <select
             {...register('category', { required: true })}
             className="mt-1 p-2 select border border-gray-300 select-bordered w-full bg-white  text-base font-medium text-gray-700"
           >
-            <option value="চুলের যত্ন">চুলের যত্ন</option>
-            <option value="ত্বকের যত্ন">ত্বকের যত্ন</option>
-            <option value="মাজুফল">মাজুফল</option>
-            <option value="মুখের যত্ন">মুখের যত্ন</option>
-            <option value="লিপবাম">লিপবাম</option>
+            {
+            category.map(c=><option key={c._id} value={c.categoryName}>{c.categoryName}</option>)
+            }
+
           </select>
           {errors.category && <span className="text-red-500 text-sm">Category is required</span>}
         </div>

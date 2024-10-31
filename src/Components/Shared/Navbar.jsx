@@ -16,11 +16,11 @@ const NavBar = () => {
   const [suggestions, setSuggestions] = useState([]);
   const { products } = useProduct();
   const logo = useLogo();
-  const [latestLogo, setLatestLogo] = useState(null);
   const links = useNumbers();
   const [latestLinks, setLatestLinks] = useState(null);
   const [cartItems, setCartItems] = useState([]);
-
+  
+  const [latestLogo, setLatestLogo] = useState(null);
   useEffect(() => {
     if (logo && logo.length > 0) {
       const sortedLogo = [...logo].sort(
@@ -324,13 +324,7 @@ const NavBar = () => {
                           </p>
                         </Link>
                       </div>
-                      <div className="text-center">
-                        <Link href={'/dashboard/updateProfile'}>
-                          <p className="text-white bg-[#394148] hover:bg-blue-500 text-sm border border-gray-500 rounded-lg py-1.5 mt-2 px-3">
-                            Update Profile
-                          </p>
-                        </Link>
-                      </div>
+                     
                     </div>
                     <hr className="my-2" />
                     <h1

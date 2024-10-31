@@ -3,7 +3,7 @@ import { FaShippingFast, FaClock, FaStar } from "react-icons/fa";
 
 const Services = () => {
   return (
-    <div className="flex flex-wrap mt-20 justify-center gap-5 py-5 px-4 lg:px-24 text-black">
+    <div className="flex flex-wrap mt-10 justify-center gap-5 py-5 px-4 lg:px-24 text-black">
       {/* Easy Shipping Box */}
       <div className="service-box border-2 rounded-lg border-dashed border-gray-300 p-5 w-full sm:w-5/12 md:w-1/3 lg:w-1/4 text-center hover:border-yellow-400 transition duration-300">
         <div className="flex flex-col items-center mb-2">

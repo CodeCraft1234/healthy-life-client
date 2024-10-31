@@ -11,6 +11,7 @@ import { AuthContext } from "@/Components/AuthProvider";
 import { useRouter, usePathname } from "next/navigation";
 import useLogo from "@/Components/Hook/useLogo";
 import Link from "next/link";
+import { FaCameraRetro } from "react-icons/fa";
 
 const AdminDashboard = () => {
   const logo = useLogo();
@@ -90,6 +91,12 @@ const AdminDashboard = () => {
               <button className={getButtonClass("/dashboard/addProducts")}>
                 <BsCartCheckFill className="text-xl inline-block mr-2" />
                 Add Product
+              </button>
+            </Link>
+            <Link href="/dashboard/category">
+              <button className={getButtonClass("/dashboard/category")}>
+                <FaCameraRetro className="text-xl inline-block mr-2" />
+                Category
               </button>
             </Link>
             <Link href="/dashboard/customers">

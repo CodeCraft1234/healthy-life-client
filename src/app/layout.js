@@ -20,7 +20,8 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <head>
         <title>ShokherBazar</title>
-        <link rel="icon" href="/Sokher-Bazar%20(1).png" type="image/png" />
+        <link rel="icon" href="https://i.ibb.co/Yd80zHP/Sokher-Bazar.webp" type="image/png" />
+
       </head>
       <body className={inter.className}>
         <QueryClientProvider client={queryClient}>

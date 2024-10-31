@@ -1,5 +1,6 @@
 'use client'
-import React, { useState } from "react";
+import useNumbers from "@/Components/Hook/useNumber";
+import React, { useEffect, useState } from "react";
 
 
 const Contact = () => {
@@ -26,6 +27,19 @@ const Contact = () => {
     setSuccess(true);
   };
 
+
+  const logo = useNumbers();
+  const [latestLogo, setLatestLogo] = useState(null);
+  useEffect(() => {
+    if (logo && logo.length > 0) {
+      const sortedLogo = [...logo].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+      );
+      const latest = sortedLogo[0];
+      setLatestLogo(latest);
+    }
+  }, [logo]);
+
   return (
     <div className="mt-28 mx-20 text-black px-4 lg:px-8 py-8">
 
@@ -35,7 +49,7 @@ const Contact = () => {
           <h2 className="text-2xl font-semibold mb-4">Call us or visit our place</h2>
           <p className="mb-2">
             <span className="font-bold">Phone: </span>
-            <a href="tel:01401-026552" className="text-yellow-500">01401-026552</a>
+            <a href={`tel:+88${latestLogo?.facebookID || ""}`} className="text-yellow-500">+88{latestLogo?.facebookID}</a>
           </p>
           <p className="mb-2">
             <span className="font-bold">Address: </span>

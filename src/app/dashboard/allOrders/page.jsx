@@ -77,7 +77,7 @@ const AllOrders = () => {
     return dateB - dateA; // Default: latest first
   });
 
-  const totalAmount = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0); // Ensure totalAmount is valid
+  const totalAmount = orders.reduce((sum, order) => sum + (parseFloat(order.totalAmount) || 0), 0); // Ensure totalAmount is valid
 
   const openOrderDetails = (orderId) => {
     router.push(`/searchOrders/${orderId}`);

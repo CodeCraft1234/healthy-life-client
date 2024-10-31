@@ -11,22 +11,24 @@ import { AuthContext } from "@/Components/AuthProvider";
 const inter = Inter({ subsets: ["latin"] });
 
 export default function DashboardLayout({ children }) {
-  const { user } = useContext(AuthContext); // Access user from context
+  const { user, loading } = useContext(AuthContext); // Assuming 'loading' is provided by AuthContext
   const [showSidebar, setShowSidebar] = useState(false);
   const router = useRouter();
 
   const toggleSidebar = () => setShowSidebar(!showSidebar);
 
-  // Use effect to redirect if the user is not authenticated
   useEffect(() => {
-    if (!user?.email) {
+    if (!loading && !user?.email) {
       router.push("/login"); // Redirect to login page if not authenticated
     }
-  }, [user, router]);
+  }, [user, loading, router]);
 
-  // If user is not authenticated, don't render the dashboard (optional loading or null state)
+  if (loading) {
+    return <div>Loading...</div>; // Display loading while fetching user data
+  }
+
   if (!user?.email) {
-    return <div>Loading...</div>; // Optionally display a loading state while redirecting
+    return <div>Redirecting to login...</div>;
   }
 
   return (
@@ -46,7 +48,7 @@ export default function DashboardLayout({ children }) {
         </div>
 
         {/* Main content */}
-        <div className="bg-gray-200 lg:ml-44 min-h-screen rounded-lg w-full lg:col-span-2">
+        <div className="bg-gray-200 mx-5 my-5 lg:ml-48 min-h-screen rounded-lg w-full lg:col-span-2">
           <main>{children}</main>
         </div>
       </div>

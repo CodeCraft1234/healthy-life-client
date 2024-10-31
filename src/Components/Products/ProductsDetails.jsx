@@ -7,6 +7,8 @@ import Swal from 'sweetalert2';
 import ProductCard from '../Shared/ProductsCard';
 import Image from 'next/image';
 import axios from 'axios';
+import Link from 'next/link';
+import useNumbers from '../Hook/useNumber';
 
 const ProductDetails = ({ params }) => {
     const { productId } = params;
@@ -27,11 +29,25 @@ const ProductDetails = ({ params }) => {
     const [phone, setPhone] = useState("");
     const [address, setAddress] = useState("");
 
-  
+    const [showFull, setShowFull] = useState(false);
+
+
+    const logo = useNumbers();
+   const [latestLogo, setLatestLogo] = useState(null);
+useEffect(() => {
+  if (logo && logo.length > 0) {
+    const sortedLogo = [...logo].sort(
+      (a, b) => new Date(b.date) - new Date(a.date)
+    );
+    const latest = sortedLogo[0];
+    setLatestLogo(latest);
+  }
+}, [logo]);
+
     useEffect(() => {
         const fetchProduct = async () => {
             try {
-                const res = await fetch(`https://shokher-bazar.vercel.app/products/${productId}`, { cache: 'no-store' });
+                const res = await fetch(`https://modhuwala-server.vercel.app/products/${productId}`, { cache: 'no-store' });
                 if (!res.ok) {
                     throw new Error('Failed to fetch product data');
                 }
@@ -39,11 +55,11 @@ const ProductDetails = ({ params }) => {
                 setProduct(productData);
                 setSelectedImage(productData.image); 
     
-                const ress = await fetch(`https://shokher-bazar.vercel.app/feedbacks`);
+                const ress = await fetch(`https://modhuwala-server.vercel.app/feedbacks`);
                 const data = await ress.json();
                 setFeedback(data);
     
-                const resss = await fetch(`https://shokher-bazar.vercel.app/products`);
+                const resss = await fetch(`https://modhuwala-server.vercel.app/products`);
                 const dataa = await resss.json();
                 setProducts(dataa);
                   
@@ -97,7 +113,7 @@ const ProductDetails = ({ params }) => {
       submissionDate, // Just the date without time
     };
     console.log(body)
-    fetch("https://shokher-bazar.vercel.app/feedbacks", {
+    fetch("https://modhuwala-server.vercel.app/feedbacks", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -169,14 +185,14 @@ const ProductDetails = ({ params }) => {
         address,
         cartItems:product,
         deliveryCharge,
-        subTotal:price,
-        totalAmount:price + deliveryCharge,
+        subTotal:parseFloat(price),
+        totalAmount:parseFloat(price) + parseFloat(deliveryCharge),
         orderId,
         status:"New",
         date: englishDate 
     };
 
-    axios.post('https://shokher-bazar.vercel.app/orders', orderData)
+    axios.post('https://modhuwala-server.vercel.app/orders', orderData)
         .then(res => {
 
             localStorage.removeItem("shokhercart");
@@ -194,7 +210,7 @@ const ProductDetails = ({ params }) => {
             });
 
             router.push("/orderSuccess", {
-                state: { orderId, totalAmount:price + deliveryCharge },
+                state: { orderId, totalAmount:parseFloat(price) + parseFloat(deliveryCharge) },
             });
         })
         .catch(err => {
@@ -208,31 +224,19 @@ const ProductDetails = ({ params }) => {
         });
 }
 
+
+
+// Split the text into words and take only the first 50 if not showing the full text
+const words = short.split(' ');
+const displayedText = showFull ? short : words.slice(0, 50).join(' ') + (words.length > 50 ? '...' : '');
+
     return (
         <div className="mt-0 mx-10">
             <div className="overflow-hidden">
-                <div className="grid grid-cols-1 lg:grid-cols-7">
-                    {/* Left side with thumbnails */}
-                    <div className="grid grid-cols-4 md:grid-cols-4 order-2 lg:order-1 md:order-2 sm:grid-cols-2 lg:grid-cols-1 lg:col-span-1">
-
-                    {subImages?.map((img, index) => (
-    <Image
-        key={index}
-        src={img}
-        alt={`Thumbnail ${index + 1}`}
-        className="cursor-pointer lg:h-28 h-24 md:h-36 md:mx-auto md:w-44 w-full rounded-lg sm:w-48 border-2 border-gray-300 hover:border-blue-500"
-        width={200}
-        height={200}
-    />
-))}
-
-
-
-                      
-                    </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2">
 
                     {/* Right side with selected image */}
-                    <div className="lg:col-span-3 order-1 lg:order-2 md:order-1 sm:col-span-2 items-center">
+                    <div className=" ml-3   items-center">
                     <Image
     src={selectedImage}
     alt="Selected"
@@ -243,11 +247,21 @@ const ProductDetails = ({ params }) => {
                     </div>
 
                     {/* Product details */}
-                    <div className="lg:col-span-3 order-3 lg:order-3 md:order-3 sm:col-span-2">
+                    <div className=" ">
                         <div className="p-4">
                             <h2 className="font-bold text-black text-lg mb-2">{title}</h2>
                             <p><span className="font-bold text-xl text-red-600">Description</span></p>
-       <p className="text-justify mb-4 bg-white" dangerouslySetInnerHTML={{ __html: short }}></p>
+                            <div>
+            <p className="text-justify mb-4 bg-white" dangerouslySetInnerHTML={{ __html: displayedText }}></p>
+            {words.length > 50 && (
+                <button 
+                    className="text-blue-500 underline" 
+                    onClick={() => setShowFull(!showFull)}
+                >
+                    {showFull ? 'Show Less' : 'Show All'}
+                </button>
+            )}
+        </div>
                             <div className="flex py-5 justify-start gap-5">
                                 <h1>Brand: <span className="text-blue-500 font-bold">{brand}</span></h1>
                                 <h1>Sold by: <span className="text-blue-500 font-bold">{brand} Official</span></h1>
@@ -259,7 +273,7 @@ const ProductDetails = ({ params }) => {
                                     <div className="p-1 bg-red-500 text-white rounded-lg">New</div>
                                 )}
                             </div>
-                            <div className="flex py-5 justify-start gap-9">
+                            {/* <div className="flex py-5 justify-start gap-9">
                             <button
     onClick={() => handleCart(_id, title, price, short, image)}
     className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-1/2"
@@ -273,11 +287,14 @@ const ProductDetails = ({ params }) => {
     Buy now
 </button>
 
-                            </div>
+                            </div> */}
                             <div className="py-3">
-                                <button className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-full">
+                              <Link href={`tel:+88${latestLogo?.facebookID || ""}`}>
+                              <button className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-full">
                                     <FaPhoneAlt className="inline-block mr-2" /> কল করতে ক্লিক করুন
                                 </button>
+                              </Link>
+                               
                             </div>
 
                             <div className="text-left">
@@ -287,6 +304,7 @@ const ProductDetails = ({ params }) => {
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
 

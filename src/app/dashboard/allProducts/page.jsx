@@ -5,15 +5,8 @@ import axios from 'axios';
 import Link from 'next/link';
 import Image from 'next/image';
 import Swal from 'sweetalert2';
+import useCategory from '@/Components/Hook/useCategory';
 
-const categories = [
-    { name: 'All Pack', key: 'all' },
-    { name: 'চুলের যত্ন', key: 'চুলের যত্ন' },
-    { name: 'ত্বকের যত্ন', key: 'ত্বকের যত্ন' },
-    { name: 'মাজুফল', key: 'মাজুফল' },
-    { name: 'মুখের যত্ন', key: 'মুখের যত্ন' },
-    { name: 'লিপবাম', key: 'লিপবাম' },
-];
 
 const truncateText = (text, limit) => {
     if (!text) return ''; 
@@ -22,7 +15,7 @@ const truncateText = (text, limit) => {
 
 const AllProduct = () => {
     const [products, setProducts] = useState([]);
-    const [activeTab, setActiveTab] = useState('all');
+    const [activeTab, setActiveTab] = useState('All');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -41,7 +34,7 @@ const AllProduct = () => {
         }
     };
 
-    const filteredProducts = activeTab === 'all' ? products : products.filter(product => product.category === activeTab);
+    const filteredProducts = activeTab === 'All' ? products : products.filter(product => product.category === activeTab);
 
     const handleDelete = (id) => {
         Swal.fire({
@@ -72,21 +65,26 @@ const AllProduct = () => {
         });
     };
 
+    const category = useCategory()
+
     if (loading) {
         return <div className="text-center mt-20">Loading...</div>;
     }
+
+
 
     return (
         <div className="container mx-auto p-5">
             <h2 className="text-2xl text-black font-bold mb-6 text-center">Our Beauty Products</h2>
             <div className="flex justify-center mb-6">
-                {categories.map(category => (
+          
+                {category.map(category => (
                     <button
-                        key={category.key}
-                        onClick={() => setActiveTab(category.key)}
-                        className={`px-4 py-2 mx-2 rounded-full ${activeTab === category.key ? 'bg-yellow-500 text-black font-bold' : 'bg-gray-200 text-black font-bold'} transition-colors duration-300 text-xs sm:text-sm md:text-base`}
+                        key={category._id}
+                        onClick={() => setActiveTab(category.categoryName)}
+                        className={`px-4 py-2 mx-2 rounded-full ${activeTab === category.categoryName ? 'bg-yellow-500 text-black font-bold' : 'bg-gray-200 text-black font-bold'} transition-colors duration-300 text-xs sm:text-sm md:text-base`}
                     >
-                        {category.name}
+                        {category.categoryName}
                     </button>
                 ))}
             </div>
@@ -104,10 +102,11 @@ const AllProduct = () => {
                         <div className="relative w-full h-48">
                           {/* Fixed height for image container */}
                           <Image
-                            className="object-cover h-48 w-full"
-                            src={product?.image}
-                            alt={product?.title}
-                          />
+    className="object-cover h-48 w-full" // Ensures the image covers the area without stretching
+    src={product.image}
+    alt={product.title}
+    layout="fill" // Fills the parent container
+/>
                         </div>
                       </Link>
                     </div>
