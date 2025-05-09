@@ -5,10 +5,11 @@ import { useParams } from 'next/navigation';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import Link from 'next/link';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
-const OrderDetailsSearch = ({params}) => {
+const OrderDetailsSearch = ({ params }) => {
   const { Id } = useParams(); // Extract order ID from URL parameters
-  console.log(Id,params);
   const [order, setOrder] = useState(null); // State to hold the fetched order
   const [loading, setLoading] = useState(true); // State for loading indication
   const [error, setError] = useState(null); // State for error handling
@@ -17,7 +18,7 @@ const OrderDetailsSearch = ({params}) => {
   useEffect(() => {
     const fetchOrder = async () => {
       try {
-        const response = await axios.get(`https://shokher-bazar.vercel.app/orders/${Id}`);
+        const response = await axios.get(`https://shokherbazar-server-three.vercel.app/orders/${Id}`);
         setOrder(response.data); // Set the fetched order in state
       } catch (err) {
         console.error("Error fetching order:", err);
@@ -30,6 +31,32 @@ const OrderDetailsSearch = ({params}) => {
 
     fetchOrder();
   }, [Id]);
+
+  // Function to download the invoice as JPG
+  const downloadJPG = () => {
+    const invoiceElement = document.getElementById('invoice');
+    html2canvas(invoiceElement).then((canvas) => {
+      const imgData = canvas.toDataURL('image/jpeg');
+      const link = document.createElement('a');
+      link.href = imgData;
+      link.download = `invoice_${order.orderId}.jpg`;
+      link.click();
+    });
+  };
+
+  // Function to download the invoice as PDF
+  const downloadPDF = () => {
+    const invoiceElement = document.getElementById('invoice');
+    html2canvas(invoiceElement).then((canvas) => {
+      const imgData = canvas.toDataURL('image/jpeg');
+      const pdf = new jsPDF();
+      const imgProps = pdf.getImageProperties(imgData);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`invoice_${order.orderId}.pdf`);
+    });
+  };
 
   // Render loading state
   if (loading) {
@@ -77,7 +104,7 @@ const OrderDetailsSearch = ({params}) => {
   // Main rendering of the order details
   return (
     <div className="container mx-auto py-8 px-4 md:px-8">
-      <div className="bg-white p-6 rounded-lg shadow-md">
+      <div className="bg-white p-6 rounded-lg shadow-md" id="invoice">
         <div className="flex justify-between items-center border-b pb-4 mb-4 mt-10">
           <div>
             <h2 className="text-lg md:text-xl font-bold text-black">INVOICE</h2>
@@ -104,15 +131,17 @@ const OrderDetailsSearch = ({params}) => {
               </tr>
             </thead>
             <tbody>
-              {order.cartItems.map((item, index) => (
-                <tr key={index} className="border-b">
-                  <td className="py-2 px-4">{index + 1}</td>
-                  <td className="py-2 px-4">{item.title}</td>
-                  <td className="py-2 px-4">{item.quantity}</td>
-                  <td className="py-2 px-4">{item.price} Tk</td>
-                  <td className="py-2 px-4">{(item.price * item.quantity).toFixed(2)} Tk</td>
-                </tr>
-              ))}
+              <tr className="border-b">
+                <td className="py-2 px-4">{order?.cartItems?.title}</td>
+                <td className="py-2 px-4">{order?.cartItems?.quantity}</td>
+                <td className="py-2 px-4">{order?.cartItems?.price} Tk</td>
+                <td className="py-2 px-4">
+                  {(
+                    parseFloat(order?.cartItems?.price || 0) *
+                    parseFloat(order?.cartItems?.quantity || 0)
+                  ).toFixed(2)} Tk
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -146,6 +175,22 @@ const OrderDetailsSearch = ({params}) => {
             Please read all terms and policies on www.yourdomain.com for returns, replacement, and other issues.
           </p>
         </div>
+      </div>
+
+      {/* Download Buttons */}
+      <div className="mt-4 flex justify-end space-x-4">
+        <button
+          onClick={downloadJPG}
+          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-800"
+        >
+          Download as JPG
+        </button>
+        <button
+          onClick={downloadPDF}
+          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-800"
+        >
+          Download as PDF
+        </button>
       </div>
     </div>
   );

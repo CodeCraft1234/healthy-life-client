@@ -27,7 +27,7 @@ const MyOrders = () => {
     };
 
     return (
-        <div className="lg:pt-16 pt-5 mx-auto py-2 mt-4 px-4 md:px-8">
+        <div className="lg:pt-16 container lg:max-w-7xl mx-auto p-5">
             {orders.length === 0 ? (
                 <div className="bg-white flex justify-center items-center p-6 min-h-screen rounded-lg text-center">
                     <div>

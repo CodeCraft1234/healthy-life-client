@@ -1,29 +1,65 @@
-'use client';
-import { Inter } from "next/font/google";
-import "./globals.css";
+"use client";
+import { useEffect } from "react";
+import Script from "next/script"; 
 import AuthProvider from "@/Components/AuthProvider";
 import Navbar from "@/Components/Shared/Navbar";
 import Footer from "@/Components/Shared/Footer";
-import { usePathname, useRouter } from "next/navigation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import Image from "next/image";
+import { usePathname } from "next/navigation";
+import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const GTM_ID = "GTM-W7HJC2VP"; // Your GTM ID
+
 const queryClient = new QueryClient();
 
 export default function RootLayout({ children }) {
-  const router = useRouter();
   const pathname = usePathname();
   const isDashboard = pathname.startsWith("/dashboard");
+
+  useEffect(() => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "pageview",
+      page: pathname,
+    });
+  }, [pathname]); 
 
   return (
     <html lang="en">
       <head>
         <title>ShokherBazar</title>
-        <link rel="icon" href="https://i.ibb.co/Yd80zHP/Sokher-Bazar.webp" type="image/png" />
+        <link
+          rel="icon"
+          href="https://i.ibb.co/Yd80zHP/Sokher-Bazar.webp"
+          type="image/png"
+        />
 
+        {/* ✅ GTM Script (Head) */}
+        <Script
+          id="gtm-init"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start': 
+              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer','${GTM_ID}');
+            `,
+          }}
+        />
       </head>
-      <body className={inter.className}>
+      <body>
+        {/* ✅ GTM (noscript) Fallback */}
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          ></iframe>
+        </noscript>
+
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             {!isDashboard && <Navbar />}
@@ -31,15 +67,6 @@ export default function RootLayout({ children }) {
             {!isDashboard && <Footer />}
           </AuthProvider>
         </QueryClientProvider>
-        <noscript>
-          <Image
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            src="https://www.facebook.com/tr?id=2072786236492876&ev=PageView&noscript=1"
-            alt="Meta Pixel Tracking"
-          />
-        </noscript>
       </body>
     </html>
   );

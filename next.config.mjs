@@ -1,19 +1,20 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        remotePatterns: [
-            {
-                protocol: "https",
-                hostname: "i.ibb.co", // Specify the exact domain
-                port: "", // No specific port needed
-                pathname: "/**", // Allow all paths on this domain
-            },
-        ],
+      remotePatterns: [
+        {
+          protocol: "https",
+          hostname: "i.ibb.co.com", // Make sure this is correct
+          port: "", // No specific port needed
+          pathname: "/**", // Allow all paths on this domain
+        },
+      ],
     },
-
+  
     async redirects() {
-        return [];
+      return [];
     },
-};
-
-export default nextConfig;
+  };
+  
+  export default nextConfig;
+  

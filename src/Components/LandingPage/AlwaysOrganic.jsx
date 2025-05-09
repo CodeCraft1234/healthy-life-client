@@ -11,7 +11,7 @@ const AlwaysOrganic = () => {
         backgroundAttachment: 'fixed', // This line makes the background fixed
       }}
     >
-      <div className="flex text-start items-center justify-start px-6 sm:px-10 md:px-16 lg:px-28 py-10 lg:py-20">
+      <div className="flex text-start items-center justify-start container lg:max-w-7xl mx-auto p-5 py-10 lg:py-20">
         <div className="text-white text-start mt-10 lg:mt-0">
           <h3 className="font-bold text-yellow-700 text-lg sm:text-xl md:text-2xl mb-4">
             Always Organic

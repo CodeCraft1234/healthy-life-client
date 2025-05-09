@@ -21,11 +21,11 @@ const MyFavourite = () => {
       }, []);
 
     return (
-        <div className="pt-24 lg:pt-36 mb-5">
+        <div className="pt-24 lg:pt-36container lg:max-w-7xl mx-auto p-5">
             <h1 className="text-2xl font-bold mb-3 text-center text-black">My Favourite</h1>
              <div className="grid grid-cols-2  md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5  mx-8">
 
-{cartItems.map((item) => (
+{cartItems?.map((item) => (
   <ProductCard key={item._id} item={item}></ProductCard>
 ))}
 </div>

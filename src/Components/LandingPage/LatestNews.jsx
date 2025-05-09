@@ -6,51 +6,51 @@ import Image from 'next/image'; // Import Image from next/image
 const newsData = [
     {
         id: 1,
-        title: "করিয়ানদের উজ্জ্বল ত্বকের আসল রহস্য – প্রাকৃতিক ফেইস প্যাক?",
+        title: "সিক্রেট ব্রাইটেনিং বডিপ্যাক ২২০ গ্রাম : ৪৫০ টাকা",
         date: "June 23, 2024",
-        author: "Paikarighor FSIT",
-        category: "ফেইসপ্যাক",
-        image: "https://i.ibb.co/syVHrgK/1000x565.jpg",
+        author: "ShokherBazar",
+        category: "বডিপ্যাক",
+        image: "https://i.ibb.co/GvkZHHb/Whats-App-Image-2024-12-13-at-12-40-53-AM.jpg",
     },
     {
         id: 2,
-        title: "প্রাকৃতিক উপায়ে এলোভেরা দিয়ে মুখের মেছতা দূর করার ১০০% কার্যকরী উপায়",
+        title: "সিক্রেট গ্রোথ হেয়ার অয়েল ১০০ মি.লি : ২৫০ টাকা ",
         date: "May 7, 2024",
-        author: "Paikarighor FSIT",
-        category: "ফেইসপ্যাক",
-        image: "https://i.ibb.co/gFsMMpS/paikarighar-6-scaled.jpg",
+        author: "ShokherBazar",
+        category: "হেয়ার অয়েল",
+        image: "https://i.ibb.co/mqfhWqt/Whats-App-Image-2024-12-12-at-11-27-17-PM.jpg",
     },
     {
         id: 3,
-        title: "অতিরিক্ত গরমে ঘরে বসে ফর্সা করার বডি লোশন। ১০০% ন্যাচারাল",
+        title: "সিক্রেট প্রোটিন হেয়ারপ্যাক ২২০ গ্রাম : ৪৫০ টাকা",
         date: "May 2, 2024",
-        author: "Paikarighor FSIT",
-        category: "ফেইসপ্যাক",
-        image: "https://i.ibb.co/DGHsW4m/paikarighar-8-scaled.jpg",
+        author: "ShokherBazar",
+        category: "হেয়ারপ্যাক",
+        image: "https://i.ibb.co/GtsD7HK/Whats-App-Image-2024-12-12-at-11-18-06-PM.jpg",
     },
     {
         id: 4,
-        title: "মুখের বলিরেখা দূর করার জন্য ৫টি কার্যকরী প্রাকৃতিক টিপস",
+        title: "সিক্রেট পিংক লিপবাম ২৫০ টাকা",
         date: "April 18, 2024",
-        author: "Paikarighor FSIT",
-        category: "ত্বকের যত্ন",
-        image: "https://i.ibb.co/d2FbCjY/maxresdefault.jpg",
+        author: "ShokherBazar",
+        category: "লিপবাম",
+        image: "https://i.ibb.co/zmgNYDy/Whats-App-Image-2024-12-12-at-11-52-56-PM.jpg",
     },
     {
         id: 5,
-        title: "ত্বক উজ্জ্বল করার ৩টি প্রাকৃতিক ঘরোয়া উপায়",
+        title: "সিক্রেট ব্রাইটেনিং ফেইসপ্যাক ২২০ গ্রাম : ৪৫০ টাকা",
         date: "March 30, 2024",
-        author: "Paikarighor FSIT",
-        category: "ত্বকের যত্ন",
-        image: "https://i.ibb.co/ZLDzTFY/1714815164-bg3.jpg",
+        author: "ShokherBazar",
+        category: "ফেইসপ্যাক",
+        image: "https://i.ibb.co/RDwrPdb/Whats-App-Image-2024-12-12-at-11-49-34-PM.jpg",
     },
     {
         id: 6,
-        title: "ত্বকের ময়লা দূর করার ১০০% কার্যকরী ঘরোয়া স্ক্রাব",
+        title: "ত্বসিক্রেট গ্রোথ সিরাম ৪৫০ টাকা",
         date: "February 25, 2024",
-        author: "Paikarighor FSIT",
-        category: "ত্বকের যত্ন",
-        image: "https://i.ibb.co/8z5qr3T/face-3-20231112145117.jpg",
+        author: "ShokherBazar",
+        category: "গ্রোথ সিরাম",
+        image: "https://i.ibb.co/wS9cBf4/Whats-App-Image-2024-12-12-at-11-56-18-PM.jpg",
     },
 ];
 
@@ -62,7 +62,7 @@ const LatestNews = () => {
     };
 
     return (
-        <div className="mx-4 sm:mx-8 md:mx-20 lg:mx-28 mt-8 mb-12">
+        <div className="container lg:max-w-7xl mx-auto p-5">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-8 text-center">Latest News</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {newsData.map((news) => (
@@ -87,12 +87,12 @@ const LatestNews = () => {
                             </h3>
                             {/* Spacer to push button to the bottom */}
                             <div className="flex-grow"></div>
-                            <button
+                            {/* <button
                                 onClick={() => handleReadMore(news.id)}
                                 className="mt-4 px-4 sm:px-6 py-2 bg-yellow-500 text-white font-semibold rounded-full hover:bg-yellow-600 transition duration-300 focus:outline-none self-end"
                             >
                                 Read More
-                            </button>
+                            </button> */}
                         </div>
                     </div>
                 ))}

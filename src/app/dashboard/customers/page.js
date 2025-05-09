@@ -9,7 +9,7 @@ const Customers = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const res = await fetch(`https://shokher-bazar.vercel.app/orders`);
+        const res = await fetch(`https://shokherbazar-server-three.vercel.app/orders`);
         const data = await res.json();
         setOrders(data);
       } catch (error) {

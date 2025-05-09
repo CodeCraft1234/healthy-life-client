@@ -1,18 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react'; // Import useState and useEffect
+import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import useAxiosPublic from '@/Components/Hook/useAxiosPublic';
 import { useRouter } from 'next/navigation';
 
 const OrderDetails = ({ params }) => {
     const { status } = params;
-    const [orders, setOrders] = useState([]); // State for storing orders
-    const AxiosPublic = useAxiosPublic(); // Axios instance for public API
+    const [orders, setOrders] = useState([]); 
+    const AxiosPublic = useAxiosPublic(); 
     const router = useRouter();
 
-    // Capitalize status for title
-    const title = status.charAt(0).toUpperCase() + status.slice(1) + ' Orders';
+    // Capitalize first letter of status for title
+    const title = `${status.charAt(0).toUpperCase() + status.slice(1)} Orders`;
 
     // Filter orders based on status
     const filteredOrders = orders.filter(order => order.status === status);
@@ -20,7 +20,7 @@ const OrderDetails = ({ params }) => {
     useEffect(() => {
         const fetchOrders = async () => {
             try {
-                const res = await AxiosPublic.get('https://shokher-bazar.vercel.app/orders'); // Use Axios to fetch orders
+                const res = await AxiosPublic.get('https://shokherbazar-server-three.vercel.app/orders'); 
                 setOrders(res.data);
             } catch (error) {
                 console.error('Error fetching orders:', error);
@@ -29,25 +29,23 @@ const OrderDetails = ({ params }) => {
         };
 
         fetchOrders();
-    }, [AxiosPublic]); // Dependency on AxiosPublic
+    }, [AxiosPublic]); 
 
-    // Handle changing order status
-    
+    // Handle status change
     const handleStatusChange = async (orderId, newStatus) => {
         try {
-            // Make the PATCH request to update the status
             const response = await AxiosPublic.patch(`/orders/${orderId}`, { status: newStatus });
-     
-            // Refetch data to reflect the updated status
-           
-    
-            // Show success message
+
+            // Update the state to reflect the change
+            setOrders(prevOrders =>
+                prevOrders.map(order =>
+                    order._id === orderId ? { ...order, status: newStatus } : order
+                )
+            );
+
             toast.success('Order status updated successfully');
-            
-            // Log the response data (optional for debugging)
             console.log(response.data);
         } catch (error) {
-            // Handle any error that occurs during the request
             console.error('Error updating order status:', error);
             toast.error('Failed to update order status');
         }
@@ -80,7 +78,7 @@ const OrderDetails = ({ params }) => {
                                         <select
                                             className="border border-gray-300 p-1 rounded text-sm bg-gray-700 text-white"
                                             value={order.status}
-                                            onChange={(e) => handleStatusChange(order.orderId, e.target.value)}
+                                            onChange={(e) => handleStatusChange(order._id, e.target.value)}
                                         >
                                             <option value="Pending">Pending</option>
                                             <option value="Approved">Approved</option>
@@ -106,11 +104,18 @@ const OrderDetails = ({ params }) => {
 
 export default OrderDetails;
 
+// ✅ Fixed generateStaticParams
 export async function generateStaticParams() {
-    const posts = await fetch(`https://shokher-bazar.vercel.app/orders/${productId}`).then((res) => res.json())
-   
-    return posts.map((post) => ({
-      id: post._id.toString(),
-    }))
-  }
+    try {
+        const res = await fetch('https://shokherbazar-server-three.vercel.app/orders', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Failed to fetch orders');
 
+        const orders = await res.json();
+        return orders.map(order => ({
+            status: order.status.toLowerCase(),
+        }));
+    } catch (error) {
+        console.error('Error fetching orders:', error);
+        return [];
+    }
+}

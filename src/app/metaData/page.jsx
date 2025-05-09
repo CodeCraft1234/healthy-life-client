@@ -3,7 +3,7 @@ export async function generateMetadata({ params }) {
 
     try {
         // Fetch product data
-        const productData = await fetch(`https://shokher-bazar.vercel.app/products/${productId}`)
+        const productData = await fetch(`https://shokherbazar-server-three.vercel.app/products/${productId}`)
             .then(async (res) => {
                 if (!res.ok) {
                     throw new Error('Failed to fetch product data');
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
                         alt: title,
                     },
                 ],
-                url: `https://shokher-bazar.vercel.app/products/${productId}`,
+                url: `https://shokherbazar-server-three.vercel.app/products/${productId}`,
                 type: 'website',
             },
         };
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }) {
                         alt: 'Default Image',
                     },
                 ],
-                url: `https://shokher-bazar.vercel.app/products/${productId}`,
+                url: `https://shokherbazar-server-three.vercel.app/products/${productId}`,
                 type: 'website',
             },
         };

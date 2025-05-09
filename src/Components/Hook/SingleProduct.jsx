@@ -1,5 +1,5 @@
 export const singleProduct =async (id)=>{
-    const res =await fetch(`https://shokher-bazar.vercel.app/products/${id}`,{
+    const res =await fetch(`https://shokherbazar-server-three.vercel.app/products/${id}`,{
         cache:'no-store'
     })
     console.log(res.json,id);

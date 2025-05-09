@@ -3,7 +3,7 @@ import ProductDetails from "@/Components/Products/ProductsDetails";
 export async function generateMetadata({ params }) {
     const productId = params.productId;
 
-    const productData = await fetch(`https://shokher-bazar.vercel.app/products/${productId}`, { cache: 'no-store' })
+    const productData = await fetch(`https://shokherbazar-server-three.vercel.app/products/${productId}`, { cache: 'no-store' })
         .then((res) => res.json());
 
     return {
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
                     alt: productData.title || 'Product Image',
                 },
             ],
-            url: `https://shokher-bazar.vercel.app/products/${productId}`,
+            url: `https://shokherbazar-server-three.vercel.app/products/${productId}`,
             type: 'website',
         },
     };

@@ -11,7 +11,7 @@ const useLogo = () => {
     // Define a function to fetch data
     const fetchProducts = async () => {
       try {
-        const response = await axios.get("https://shokher-bazar.vercel.app/logos");
+        const response = await axios.get("https://shokherbazar-server-three.vercel.app/logos");
         setProducts(response.data); // Assuming response.data is the array of products
       } catch (err) {
         setError(err.message || "Error fetching products");

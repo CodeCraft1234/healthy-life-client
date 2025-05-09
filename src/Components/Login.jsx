@@ -1,72 +1,131 @@
-"use client";
-
-import { useContext, useState } from 'react';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import toast from 'react-hot-toast';
-import auth from './firebase.config'; // Ensure this is correctly configured
-import { AuthContext } from './AuthProvider';
-import { useRouter } from 'next/navigation';
+'use client'
+import { useContext, useRef, useState } from "react";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import toast from "react-hot-toast";
+import { sendPasswordResetEmail } from "firebase/auth";
+import Swal from "sweetalert2";
+import { AuthContext } from "./AuthProvider";
+import auth from "./firebase.config";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const Login = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const { signIn, user } = useContext(AuthContext);
-  const router = useRouter();
+  const { signIn } = useContext(AuthContext);
+  const router = useRouter;
+  const emailRef = useRef(null);
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleLogin = async (e) => {
+  const handleLogin = (e) => {
     e.preventDefault();
-    try {
-      // Attempt to log in with either signIn from context or Firebase auth
-      if (signIn) {
-        await signIn(email, password); 
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-      }
-      
-      // Show success notification
-      toast.success("Login successful!");
+    setError(""); // Reset errors on each login attempt
+  
+    const formData = new FormData(e.target);
+    const email = formData.get("email");
+    const password = formData.get("password");
+  
+    signIn(email, password)
+      .then((result) => {
+        console.log(result.user);
+        router.push(`/dashboard`);
+        toast.success("Login successful");
+      })
+      .catch((err) => {
+          setError("Your password or Email does not match our records.");
+      });
+  };
+  
 
-      // Redirect to dashboard after successful login
-      router.push('/dashboard');
-    } catch (error) {
-      console.error('Login error:', error); 
-      toast.error(`Login failed: ${error.message}`);
+  const handleForgetPassword = () => {
+    const email = emailRef.current.value;
+
+    if (!email) {
+      Swal.fire({
+        title: "Error!",
+        text: "Please enter your email to reset the password.",
+        icon: "error",
+      });
+      return;
     }
+
+    sendPasswordResetEmail(auth, email)
+      .then(() => {
+        Swal.fire({
+          title: "Success!",
+          text: "Check your email for password reset instructions.",
+          icon: "success",
+        });
+      })
+      .catch((err) => {
+        Swal.fire({
+          title: "Error!",
+          text: "Failed to send reset email. Please try again.",
+          icon: "error",
+        });
+      });
   };
 
   return (
-    <div className="w-full mt-44 mb-20 max-w-md mx-auto p-8 bg-white rounded-lg shadow-md">
-      <h1 className="text-3xl font-bold mb-6 text-center">Login</h1>
-      <form onSubmit={handleLogin}>
-        <div className="mb-4">
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
-          <input
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            required
-          />
-        </div>
-        <div className="mb-6">
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
-          <input
-            type="password"
-            id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            required
-          />
-        </div>
-        <button
-          type="submit"
-          className="w-full px-4 py-2 bg-indigo-600 text-white rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        >
+    <div className="flex min-h-screen justify-center items-center bg-gray-100">
+      <div className="bg-white shadow-md rounded-lg p-8 max-w-md w-full">
+        <h2 className="text-2xl font-bold text-center mb-6 text-gray-700">
           Login
-        </button>
-      </form>
+        </h2>
+        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+        <form onSubmit={handleLogin}>
+          <div className="mb-5 ">
+            <label htmlFor="email" className="block text-gray-600 font-medium">
+              Email
+            </label>
+            <input
+              type="email"
+              name="email"
+              ref={emailRef}
+              placeholder="Enter your email"
+              className="bg-white border border-gray-300 text-black w-full p-3 rounded-lg"
+              required
+            />
+          </div>
+          <div className="relative mb-5">
+            <label
+              htmlFor="password"
+              className="block text-gray-600 font-medium"
+            >
+              Password
+            </label>
+            <input
+              type={show ? "text" : "password"}
+              name="password"
+              placeholder="Enter your password"
+              className="bg-white border border-gray-300 text-black w-full p-3 rounded-lg"
+              required
+            />
+            <span
+              className="absolute top-10 right-3 cursor-pointer text-gray-500"
+              onClick={() => setShow(!show)}
+            >
+              {show ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
+          <button
+            type="submit"
+            className="w-full bg-indigo-500 text-white py-2 rounded-md hover:bg-indigo-600 transition duration-200"
+          >
+            Sign In
+          </button>
+        </form>
+        <div className="flex justify-between items-center mt-4">
+          <button
+            onClick={handleForgetPassword}
+            className="text-indigo-500 hover:underline"
+          >
+            Forgot Password?
+          </button>
+          <Link href="/register" className="text-indigo-500 hover:underline">
+            Sign Up
+          </Link>
+        </div>
+      </div>
     </div>
   );
 };

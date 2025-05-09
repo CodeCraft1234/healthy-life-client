@@ -1,8 +1,5 @@
-import { useContext } from "react";
+
 import AdminDashboard from "./AdminDashboard";
-import { AuthContext } from "../AuthProvider";
-
-
 
 const Dashboard = ({ showSidebar }) => {
 
@@ -10,7 +7,7 @@ const Dashboard = ({ showSidebar }) => {
 
   return (
         <div
-          className={` bg-[#1b1b1b] w-44 min-h-screen lg:fixed text-white  ${
+          className={` bg-[#dfd8d8] w-44 min-h-screen lg:fixed text-black  ${
             showSidebar ? "block" : "hidden"
           } md:block`}
         >

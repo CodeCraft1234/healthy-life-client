@@ -33,7 +33,7 @@ const OurProduct = () => {
     useEffect(() => {
         const fetchProducts = async () => {
             try {
-                const response = await axios.get('https://shokher-bazar.vercel.app/products');
+                const response = await axios.get('https://shokherbazar-server-three.vercel.app/products');
                 setProducts(response.data);
             } catch (error) {
                 console.error('Error fetching the products:', error);

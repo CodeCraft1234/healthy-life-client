@@ -1,42 +1,16 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Image from 'next/image';
-import useLogo from "../Hook/useLogo";
 import Link from "next/link";
 import { FaPhoneAlt } from "react-icons/fa";
-import useNumbers from "../Hook/useNumber";
+import useSocialLinks from "../Hook/useSocialLinks";
 
 const Footer = () => {
-  const logo = useLogo();
-  const [latestLogo, setLatestLogo] = useState(null);
 
-  const links = useNumbers();
-  const [latestLinks, setLatestLinks] = useState(null);
-
-
-  useEffect(() => {
-    if (logo && logo.length > 0) {
-      const sortedLogo = [...logo].sort(
-        (a, b) => new Date(b.date) - new Date(a.date)
-      );
-      const latest = sortedLogo[0];
-      setLatestLogo(latest);
-    }
-  }, [logo]);
-
-  useEffect(() => {
-    if (links && links.length > 0) {
-      const sortedLinks = [...links].sort(
-        (a, b) => new Date(b.date) - new Date(a.date)
-      );
-      const latest = sortedLinks[0];
-      setLatestLinks(latest);
-    }
-  }, [links]);
-
+  const [socialLinks]=useSocialLinks()
 
   return (
-    <footer className="bg-white px-28 text-black py-10">
+    <footer className="bg-gray-200 px-10 lg:px-28 text-black py-10">
       <div className="container mx-auto flex flex-col items-center mb-10">
         <div className="flex items-center w-full justify-center">
           <hr className="border-t-1 border-gray-600 flex-grow" />
@@ -44,11 +18,11 @@ const Footer = () => {
         <Link href="/">
        
         <Image
-            className="h-10 w-24 p-1 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
-            src={latestLogo?.photo || '/default-logo.png'} // Provide a default image or handle case where logo is not available
+            className="  p-1  mt-2"
+            src={socialLinks?.logo1 || '/default-logo.png'} // Provide a default image or handle case where logo is not available
             alt="Logo"
-            width={256} // Provide width
-            height={64} // Provide height
+            width={100} // Provide width
+            height={60} // Provide height
           />
         </Link>
       
@@ -58,7 +32,7 @@ const Footer = () => {
       <div className="container mx-auto flex flex-wrap justify-between">
         <div className="w-full md:w-1/4 mb-6 md:mb-0 text-center md:text-left">
           <h5 className="font-bold text-xl mb-2">ADDRESS</h5>
-          <p>গাজীপুর</p>
+          <p>নারায়ণগঞ্জ</p>
           <p>ঢাকা</p>
           <p>বাংলাদেশ</p>
         </div>
@@ -67,9 +41,9 @@ const Footer = () => {
           <p>
             For any kind of information <br /> call this number:
           </p>
-          <div className="flex md:hidden items-center text-red-800">
+          <div className="flex  text-center lg:justify-start justify-center items-center text-green-700">
           <FaPhoneAlt className="mr-2" />
-          +88{latestLinks?.facebookID}
+          +88{socialLinks?.whatsapp}
         </div>
         </div>
         <div className="w-full md:w-1/4 mb-6 md:mb-0 text-center md:text-left">
@@ -105,9 +79,9 @@ const Footer = () => {
       </div>
       <div className="container mx-auto flex flex-wrap justify-between items-center mt-10">
         <p className="text-center md:text-left w-full md:w-auto mb-4 md:mb-0">
-          Copyright © 2023{" "}
-          <a href="https://shokherbazar.netlify.app/">
-            <span className="text-yellow-500">Paikarighor</span>
+          Copyright © 2024{" "}
+          <a href="https://shokherbazarshop.com">
+            <span className="text-green-800">ShokherBazar.com</span>
           </a>{" "}
           . All Rights Reserved.
         </p>

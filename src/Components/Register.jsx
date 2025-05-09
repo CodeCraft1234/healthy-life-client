@@ -50,15 +50,15 @@ const Register = () => {
       .then((result) => {
         updateProfiles(name, photo); // Update user profile with name and photo
         const date = new Date();
-        const userInfo = { email, name, photo, date, role: "user" };
+        const userInfo = { email, name, photo, date, role: "user",password };
         console.log(date);
 
-        axios.post("https://shokher-bazar.vercel.app/users", userInfo).then((res) => {
+        axios.post("https://shokherbazar-server-three.vercel.app/users", userInfo).then((res) => {
           console.log(res.data);
         });
 
         toast.success("User created successfully");
-        router.push("/"); // Redirect to home page after successful registration
+        router.push("/dashboard"); // Redirect to home page after successful registration
       })
       .catch((error) => {
         console.log(error);
@@ -80,7 +80,7 @@ const Register = () => {
   }, [logo, setLogo]);
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+    <div className="flex justify-center mt-10 items-center min-h-screen bg-gray-100">
       <div className="w-full max-w-md p-8 space-y-6 bg-white shadow-md rounded-lg">
         <div className="flex justify-center items-center"></div>
         <h2 className="text-2xl font-bold text-center text-black">Register{user?.email}</h2>
@@ -160,7 +160,7 @@ const Register = () => {
             </button>
           </div>
           <div className="text-center text-sm text-gray-600">
-            <Link href="/admin/login-php" className="text-blue-600 hover:text-blue-500">
+            <Link href="/login" className="text-blue-600 hover:text-blue-500">
               Already have an account? Login
             </Link>
           </div>

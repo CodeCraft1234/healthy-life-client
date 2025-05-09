@@ -67,7 +67,7 @@ const HomePage = () => {
         <div className='min-h-screen'>
             <MetaPixel />
             <Banner></Banner>
-            <Services />
+            {/* <Services /> */}
             <Product />
             <OrganicProduct />
             <AlwaysOrganic />

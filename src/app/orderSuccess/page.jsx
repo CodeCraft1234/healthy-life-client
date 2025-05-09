@@ -6,7 +6,7 @@ const OrderSuccess = () => {
 
 
   return (
-    <div className="bg-white flex justify-center items-center px-6 min-h-screen rounded-lg text-center">
+    <div className="bg-white container lg:max-w-7xl mx-auto p-5 flex justify-center items-center px-6 min-h-screen rounded-lg text-center">
       <div className="flex flex-col items-center">
         <h1 className="text-3xl font-bold text-green-600">Order Placed Successfully</h1>
         <div className="bg-white p-6 mt-6 rounded-lg shadow-lg text-center">

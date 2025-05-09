@@ -17,7 +17,7 @@ const TodayOrders = () => {
     useEffect(() => {
         const fetchOrders = async () => {
           try {
-            const res = await fetch(`https://shokher-bazar.vercel.app/orders`);
+            const res = await fetch(`https://shokherbazar-server-three.vercel.app/orders`);
             const data = await res.json();
             setOrders(data);
           } catch (error) {
@@ -59,7 +59,7 @@ const TodayOrders = () => {
 const AxiosPublic=useAxiosPublic()
     const handleStatusChange = async (orderId, newStatus) => {
         try {
-            const response = await AxiosPublic.patch(`https://shokher-bazar.vercel.app/orders/${orderId}`, { status: newStatus });
+            const response = await AxiosPublic.patch(`https://shokherbazar-server-three.vercel.app/orders/${orderId}`, { status: newStatus });
             console.log(response.data);
             refetch();
             toast.success('Order status updated successfully');

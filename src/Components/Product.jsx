@@ -1,58 +1,17 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image'; // Import Image from next/image
 import ProductCard from './Shared/ProductsCard';
 import useCategory from './Hook/useCategory';
-
-const categories = [
-    { name: 'All Pack', key: 'all' },
-    { name: 'চুলের যত্ন', key: 'চুলের যত্ন' },
-    { name: 'ত্বকের যত্ন', key: 'ত্বকের যত্ন' },
-    { name: 'মাজুফল', key: 'মাজুফল' },
-    { name: 'মুখের যত্ন', key: 'মুখের যত্ন' },
-    { name: 'লিপবাম', key: 'লিপবাম' },
-];
-
-const truncateText = (text, limit) => {
-    if (!text) return '';
-    return text.length <= limit ? text : text.substring(0, limit) + '...';
-};
+import useProducts from './Hook/useProduct';
+import { FaSpinner } from 'react-icons/fa';
 
 const Product = () => {
-    const [products, setProducts] = useState([]);
     const [activeTab, setActiveTab] = useState('All');
-    const [loading, setLoading] = useState(true);
     const [cart, setCart] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
-
-    const router = useRouter();
-
-    useEffect(() => {
-        const fetchProducts = async () => {
-            try {
-                const response = await axios.get('https://shokher-bazar.vercel.app/products');
-                setProducts(response.data);
-            } catch (error) {
-                console.error('Error fetching the products:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchProducts();
-    }, []);
-
-    const addToCart = (product) => {
-        const existingProduct = cart.find(item => item.id === product.id);
-        if (existingProduct) {
-            setCart(cart.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
-        } else {
-            setCart([...cart, { ...product, quantity: 1 }]);
-        }
-        setIsModalOpen(true);
-    };
+    const  [products]  = useProducts();
 
     const removeFromCart = (productId) => {
         setCart((prevCart) => prevCart.filter(product => product.id !== productId));
@@ -64,44 +23,18 @@ const Product = () => {
         return cart.reduce((total, product) => total + parseFloat(product.price.replace('৳', '')) * product.quantity, 0);
     };
 
-    const handleFavourite = (product) => {
-        const cartItem = { id: product.id, title: product.title, price: product.price, short: product.short, image: product.image, _id: product._id };
-        let cart = localStorage.getItem("shokherfavourite");
-
-        if (!cart) {
-            cart = [];
-        } else {
-            try {
-                cart = JSON.parse(cart);
-            } catch (error) {
-                console.error("Error parsing cart from localStorage:", error);
-                cart = [];
-            }
-        }
-
-        if (!Array.isArray(cart)) {
-            cart = [];
-        }
-
-        cart.push(cartItem);
-        localStorage.setItem("shokherfavourite", JSON.stringify(cart));
-        router.push("/myFavourite");
-    };
-
-    const category = useCategory()
-
-    if (loading) {
-        return <div className="text-center mt-20">Loading...</div>;
-    }
+    const [category] = useCategory()
 
     return (
-        <div className="px-4 sm:px-8 md:px-16 lg:px-28 py-6">
+        <div className="container lg:max-w-7xl mx-auto p-5">
             <h2 className="text-2xl sm:text-3xl md:text-4xl text-black font-bold mb-6 text-center">Our Beauty Products</h2>
+
+
             
             {/* Category Buttons */}
-            <div className="flex justify-center mb-6">
+            <div className="grid lg:grid-cols-6  gap-3 grid-cols-3 justify-center items-center mb-6">
           
-                {category.map(category => (
+                {category?.map(category => (
                     <button
                         key={category._id}
                         onClick={() => setActiveTab(category.categoryName)}
@@ -114,7 +47,9 @@ const Product = () => {
 
             {/* Products Grid */}
             {filteredProducts.length === 0 ? (
-                <div className="text-center text-red-500 text-xl">No data available</div>
+              <div className="flex justify-center items-center ">
+              <FaSpinner className="text-red-500 text-4xl animate-spin" />
+            </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
                     {filteredProducts?.map(product => (

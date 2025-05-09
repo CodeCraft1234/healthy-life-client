@@ -3,11 +3,11 @@ import React, { useContext, useEffect, useRef, useState } from "react";
 import { FaBox, FaCartPlus, FaHeart, FaPhoneAlt, FaTimes, FaBars, FaUserCircle } from "react-icons/fa";
 import { CiSearch } from "react-icons/ci";
 import { AuthContext } from "../AuthProvider";
-import useLogo from "../Hook/useLogo";
 import Link from "next/link";
-import useNumbers from "../Hook/useNumber";
 import Image from "next/image";
 import useProduct from "../Hook/useProduct";
+import useSocialLinks from "../Hook/useSocialLinks";
+import { motion } from "framer-motion";
 
 const NavBar = () => {
   const { user, logOut } = useContext(AuthContext);
@@ -15,31 +15,7 @@ const NavBar = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const { products } = useProduct();
-  const logo = useLogo();
-  const links = useNumbers();
-  const [latestLinks, setLatestLinks] = useState(null);
-  const [cartItems, setCartItems] = useState([]);
-  
-  const [latestLogo, setLatestLogo] = useState(null);
-  useEffect(() => {
-    if (logo && logo.length > 0) {
-      const sortedLogo = [...logo].sort(
-        (a, b) => new Date(b.date) - new Date(a.date)
-      );
-      const latest = sortedLogo[0];
-      setLatestLogo(latest);
-    }
-  }, [logo]);
-
-  useEffect(() => {
-    if (links && links.length > 0) {
-      const sortedLinks = [...links].sort(
-        (a, b) => new Date(b.date) - new Date(a.date)
-      );
-      const latest = sortedLinks[0];
-      setLatestLinks(latest);
-    }
-  }, [links]);
+  const [socialLinks]=useSocialLinks()
 
   useEffect(() => {
     const storedCart = localStorage.getItem("cart");
@@ -49,7 +25,7 @@ const NavBar = () => {
         ...item,
         quantity: item.quantity || 1,
       }));
-      setCartItems(cartWithQuantity);
+      // setCartItems(cartWithQuantity);
     }
   }, []);
 
@@ -127,7 +103,9 @@ const NavBar = () => {
   }, []);
 
   return (
-    <div className={`navbar bg-white py-2 text-black flex justify-between rounded-md shadow-lg fixed pr-4 lg:pr-28 px-4 lg:px-24 w-full z-30 border-b ${user ? "top-0" : "top-0"}`}>
+    <div className={`navbar bg-gray-200 fixed py-2 text-black w-full z-30 border-b ${user ? "top-0" : "top-0"}`}>
+    <div className="mt-0 px-5 container lg:max-w-7xl mx-auto ">
+    <div className={` flex justify-between `}>
       <div className="justify-between flex items-center">
         <button
           className="btn btn-ghost lg:hidden"
@@ -142,7 +120,13 @@ const NavBar = () => {
         </button>
         {/* Sidebar/Dropdown for Mobile */}
         {isMenuOpen && (
-          <div className="absolute top-12 left-0 w-full bg-white text-black shadow-lg rounded-md lg:hidden">
+             <motion.div
+             initial={{ opacity: 0, x: -50 }}
+             animate={{ opacity: 1, x: 0 }}
+             exit={{ opacity: 0, x: -50 }}
+             className="absolute top-16 left-0 w-full  shadow-lg rounded-md lg:hidden"
+           >
+          <div className="absolute top-6 left-0 w-full bg-white text-black shadow-lg rounded-md lg:hidden">
             <nav className="flex flex-col">
               {[
                 { path: "/", label: "Home" },
@@ -164,6 +148,7 @@ const NavBar = () => {
               ))}
             </nav>
           </div>
+          </motion.div>
         )}
 
         {/* Logo */}
@@ -171,8 +156,8 @@ const NavBar = () => {
         <Link href="/">
        
         <Image
-            className="h-10 w-24 p-1 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
-            src={latestLogo?.photo || '/default-logo.png'} // Provide a default image or handle case where logo is not available
+            className="h-16 w-24 p-1 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
+            src={socialLinks?.logo1 || '/default-logo.png'} // Provide a default image or handle case where logo is not available
             alt="Logo"
             width={112} // Provide width
             height={40} // Provide height
@@ -230,15 +215,15 @@ const NavBar = () => {
         {/* Call to Order for Mobile */}
         <div className="flex md:hidden items-center text-red-800">
           <FaPhoneAlt className="mr-2" />
-          +88{latestLinks?.facebookID}
+          {socialLinks?.facebook}
         </div>
 
         {/* Call to Order for Desktop */}
         <div className="hidden md:flex flex-col items-center text-black">
           <h1 className="hidden md:block">Call to Order Now</h1>
-          <div className="text-base flex items-center text-red-800">
+          <div className="text-base flex items-center font-bold text-green-800">
             <FaPhoneAlt className="mr-2" />
-            +88{latestLinks?.facebookID}
+            {socialLinks?.whatsapp}
           </div>
         </div>
 
@@ -254,9 +239,7 @@ const NavBar = () => {
         <Link href="/myOrders" className="block py-2 hover:bg-gray-100">
           <FaBox className="inline" />
         </Link>
-        <Link href="/myFavourite" className="block py-2 hover:bg-gray-100">
-          <FaHeart className="inline" />
-        </Link>
+
         <h1 className="block py-2 hover:bg-gray-100">
           <FaUserCircle className="inline" />
         </h1>
@@ -297,7 +280,7 @@ const NavBar = () => {
               {isOpen && (
                 <ul
                   tabIndex={0}
-                  className="absolute mt-3 text-white right-1 z-[1] p-1 rounded-box w-52 shadow-lg bg-[#2e353a]"
+                  className="absolute mt- text-white right-1 z-[1] p-1 rounded-box w-52 shadow-lg bg-[#2e353a]"
                 >
                   <div className="p-4 text-center">
                     <Image
@@ -345,7 +328,7 @@ const NavBar = () => {
             </div>
           ) : (
             <Link href="/login">
-              <button className="font-avenir px-3 py-1 bg-neutral rounded text-white">
+              <button className="font-avenir px-3 py-1 bg-neutral rounded text-black">
                 Login
               </button>
             </Link>
@@ -353,6 +336,8 @@ const NavBar = () => {
         </div>
         
       </div>
+    </div>
+    </div>
     </div>
   );
 };

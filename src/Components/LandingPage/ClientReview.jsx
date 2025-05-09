@@ -75,7 +75,7 @@ const ClientReview = () => {
     };
 
     return (
-        <div className="py-10 px-4 sm:px-8 md:px-16 lg:px-24 mt-4">
+        <div className=" container lg:max-w-7xl mx-auto p-5">
             <h2 className="text-center text-2xl md:text-3xl text-black font-semibold mb-6">What Your Clients Say</h2>
             <div className="container mx-auto">
                 <Slider {...settings}>

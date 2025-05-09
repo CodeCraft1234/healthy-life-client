@@ -8,7 +8,7 @@ const MetaPixel = () => {
   useEffect(() => {
     const fetchPixels = async () => {
       try {
-        const response = await fetch('https://shokher-bazar.vercel.app/pixel');
+        const response = await fetch('https://shokherbazar-server-three.vercel.app/pixel');
         const data = await response.json();
         
         // Extract pixel IDs from the response

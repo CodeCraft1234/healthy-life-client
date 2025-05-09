@@ -1,17 +1,20 @@
-'use client'
+'use client';
 import { useContext, useEffect, useState } from "react";
-import { MdOutlinePayments, MdPeopleOutline } from "react-icons/md";
-import { BsCartCheckFill, BsCartPlusFill } from "react-icons/bs";
-import { AiOutlineSetting } from "react-icons/ai";
-import { RxDashboard } from "react-icons/rx";
+import { 
+  MdOutlinePayments, MdPeopleOutline, MdCategory, MdOutlineDashboard 
+} from "react-icons/md";
+import { 
+  BsCartCheckFill, BsCartPlusFill, BsShop
+} from "react-icons/bs";
+import { AiOutlineSetting, AiOutlineCode } from "react-icons/ai";
 import { IoIosLogOut } from "react-icons/io";
+import { FaUsers, FaProductHunt } from "react-icons/fa";
 import Head from "next/head";
-import Image from "next/image"; // For optimized image handling in Next.js
+import Image from "next/image";
 import { AuthContext } from "@/Components/AuthProvider";
 import { useRouter, usePathname } from "next/navigation";
 import useLogo from "@/Components/Hook/useLogo";
 import Link from "next/link";
-import { FaCameraRetro } from "react-icons/fa";
 
 const AdminDashboard = () => {
   const logo = useLogo();
@@ -22,13 +25,12 @@ const AdminDashboard = () => {
       const sortedLogo = [...logo].sort(
         (a, b) => new Date(b.date) - new Date(a.date)
       );
-      const latest = sortedLogo[0];
-      setLatestLogo(latest);
+      setLatestLogo(sortedLogo[0]);
     }
   }, [logo]);
 
   const router = useRouter();
-  const pathname = usePathname(); // Get the current path
+  const pathname = usePathname();
   const { user, logOut } = useContext(AuthContext);
 
   const handleLogOut = async () => {
@@ -41,92 +43,85 @@ const AdminDashboard = () => {
   };
 
   const getButtonClass = (path) => {
-    return `w-full mb-2 text-start py-2 px-1 rounded-lg focus:outline-none ${
-      pathname === path ? "bg-blue-500 text-white" : "text-white hover:bg-red-700"
-    }`;
+    return `w-full flex items-center gap-3 py-3 px-4 rounded-lg transition-all duration-300 text-lg font-medium shadow-sm 
+    ${pathname === path ? "bg-blue-500 text-white" : "text-gray-800 hover:text-white hover:bg-red-600"}`;
   };
 
-
   return (
-    <div className="overflow-y-auto text-start h-screen">
+    <div className="bg-gray-100 border-r border-gray-300 h-screen w-64 shadow-lg px-3 py-5 fixed overflow-y-auto">
       <Head>
-        <title>বিশ্বস্ত-বাজার | AdminDashboard</title>
-        <link rel="canonical" href="https://www.example.com/" />
+        <title>Admin Dashboard | বিশ্বস্ত-বাজার</title>
       </Head>
-      <div className="w-[150px]">
 
-        <div className="flex items-center justify-center mb-8">
+      {/* Logo */}
+      <div className="flex justify-center mb-8">
         <Link href="/">
           <Image
-            className="h-10 w-24 sm:w-16 md:h-14 md:w-14 lg:h-16 lg:w-24 mt-2"
-            src={latestLogo?.photo || '/default-logo.png'} // Provide a default image or handle case where logo is not available
+            className="h-16 w-24 rounded"
+            src={latestLogo?.photo || '/default-logo.png'}
             alt="Logo"
-            width={112} // Provide width
-            height={40} // Provide height
+            width={112}
+            height={40}
           />
         </Link>
-        </div>
-
-        <nav>
-          <div className="space-y-2 text-start">
-            <Link href="/dashboard">
-              <button className={getButtonClass("/dashboard")}>
-                <RxDashboard className="text-xl inline-block mr-2" />
-                Dashboard
-              </button>
-            </Link>
-            <Link href="/dashboard/allOrders">
-              <button className={getButtonClass("/dashboard/allOrders")}>
-                <MdOutlinePayments className="text-xl inline-block mr-2" />
-                Orders
-              </button>
-            </Link>
-            <Link href="/dashboard/allProducts">
-              <button className={getButtonClass("/dashboard/allProducts")}>
-                <BsCartPlusFill className="text-xl inline-block mr-2" />
-                Products
-              </button>
-            </Link>
-            <Link href="/dashboard/addProducts">
-              <button className={getButtonClass("/dashboard/addProducts")}>
-                <BsCartCheckFill className="text-xl inline-block mr-2" />
-                Add Product
-              </button>
-            </Link>
-            <Link href="/dashboard/category">
-              <button className={getButtonClass("/dashboard/category")}>
-                <FaCameraRetro className="text-xl inline-block mr-2" />
-                Category
-              </button>
-            </Link>
-            <Link href="/dashboard/customers">
-              <button className={getButtonClass("/dashboard/customers")}>
-                <MdPeopleOutline className="text-xl inline-block mr-2" />
-                Customers
-              </button>
-            </Link>
-            <Link href="/dashboard/pixelCodes">
-              <button className={getButtonClass("/dashboard/pixelCodes")}>
-                <MdPeopleOutline className="text-xl inline-block mr-2" />
-                Pixel Setup
-              </button>
-            </Link>
-            <Link href="/dashboard/settings">
-              <button className={getButtonClass("/dashboard/settings")}>
-                <AiOutlineSetting className="text-xl inline-block mr-2" />
-                Settings
-              </button>
-            </Link>
-            <button
-              onClick={handleLogOut}
-              className="mr-2 mb-2 py-2 px-4 rounded-lg bg-red-500 text-white hover:bg-red-700 focus:outline-none w-full flex items-center justify-center"
-            >
-              <IoIosLogOut className="text-xl mr-2" />
-              Logout
-            </button>
-          </div>
-        </nav>
       </div>
+
+      {/* Navigation */}
+      <nav className="space-y-2">
+        <Link href="/dashboard">
+          <button className={getButtonClass("/dashboard")}> 
+            <MdOutlineDashboard className="text-xl" /> Dashboard 
+          </button>
+        </Link>
+        <Link href="/dashboard/allOrders">
+          <button className={getButtonClass("/dashboard/allOrders")}> 
+            <MdOutlinePayments className="text-xl" /> Orders 
+          </button>
+        </Link>
+        <Link href="/dashboard/allProducts">
+          <button className={getButtonClass("/dashboard/allProducts")}> 
+            <FaProductHunt className="text-xl" /> Products 
+          </button>
+        </Link>
+        <Link href="/dashboard/addProducts">
+          <button className={getButtonClass("/dashboard/addProducts")}> 
+            <BsCartCheckFill className="text-xl" /> Add Product 
+          </button>
+        </Link>
+        <Link href="/dashboard/category">
+          <button className={getButtonClass("/dashboard/category")}> 
+            <MdCategory className="text-xl" /> Category 
+          </button>
+        </Link>
+        <Link href="/dashboard/customers">
+          <button className={getButtonClass("/dashboard/customers")}> 
+            <FaUsers className="text-xl" /> Customers 
+          </button>
+        </Link>
+        <Link href="/dashboard/pixelCodes">
+          <button className={getButtonClass("/dashboard/pixelCodes")}> 
+            <AiOutlineCode className="text-xl" /> Pixel Setup 
+          </button>
+        </Link>
+        <Link href="/dashboard/settings">
+          <button className={getButtonClass("/dashboard/settings")}> 
+            <AiOutlineSetting className="text-xl" /> Settings 
+          </button>
+        </Link>
+        <Link href="/dashboard/allUsers">
+          <button className={getButtonClass("/dashboard/allUsers")}> 
+            <FaUsers className="text-xl" /> Users
+          </button>
+        </Link>
+      </nav>
+
+      {/* Logout Button */}
+      <button
+        onClick={handleLogOut}
+        className="w-full flex items-center justify-center gap-3 py-3 px-4 mt-6 rounded-lg bg-red-500 text-white hover:bg-red-700 transition-all duration-300 text-lg font-medium shadow-sm"
+      >
+        <IoIosLogOut className="text-xl" /> Logout
+      </button>
     </div>
   );
 };

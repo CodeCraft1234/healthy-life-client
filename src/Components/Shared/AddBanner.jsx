@@ -46,7 +46,7 @@ const AddBanner = () => {
     // });
 
     // Post logo to the server
-    AxiosPublic.post("https://shokher-bazar.vercel.app/banners", bannerInfoo).then((res) => {
+    AxiosPublic.post("https://shokherbazar-server-three.vercel.app/banners", bannerInfoo).then((res) => {
       console.log(res.data);
       Swal.fire({
         position: "top-end",

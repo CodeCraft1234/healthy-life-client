@@ -1,5 +1,6 @@
 'use client'
 import useNumbers from "@/Components/Hook/useNumber";
+import useSocialLinks from "@/Components/Hook/useSocialLinks";
 import React, { useEffect, useState } from "react";
 
 
@@ -11,6 +12,7 @@ const Contact = () => {
     comment: "",
   });
   const [success, setSuccess] = useState(false);
+  const [socialLinks]=useSocialLinks()
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,7 +43,7 @@ const Contact = () => {
   }, [logo]);
 
   return (
-    <div className="mt-28 mx-20 text-black px-4 lg:px-8 py-8">
+    <div className="mt-28 container lg:max-w-7xl mx-auto p-5">
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Contact Info Section */}
@@ -49,7 +51,7 @@ const Contact = () => {
           <h2 className="text-2xl font-semibold mb-4">Call us or visit our place</h2>
           <p className="mb-2">
             <span className="font-bold">Phone: </span>
-            <a href={`tel:+88${latestLogo?.facebookID || ""}`} className="text-yellow-500">+88{latestLogo?.facebookID}</a>
+            <a href={`tel:${socialLinks?.whatsapp || ""}`} className="text-yellow-500">+88{socialLinks?.whatsapp}</a>
           </p>
           <p className="mb-2">
             <span className="font-bold">Address: </span>
@@ -58,7 +60,7 @@ const Contact = () => {
           <p className="mb-2">
             <span className="font-bold">Email: </span>
             <a href="mailto:pokharelgit07@gmail.com" className="text-yellow-500">
-              pokharelgit07@gmail.com
+             {socialLinks?.email}
             </a>
           </p>
           <div className="mt-4">

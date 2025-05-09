@@ -2,19 +2,22 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { FaSearch, FaCalendarAlt, FaTags, FaFolderOpen } from "react-icons/fa";
+
 const Blog = () => {
     const router = useRouter();
 
     const handleReadMore = (id) => {
         router.push(`/news/${id}`);
     };
+
     const blogPosts = [
         {
             id: 1,
             title: "করিয়ানদের উজ্জ্বল ত্বকের আসল রহস্য...",
             description: "This is a description of the first blog post.",
             date: "January 1, 2024",
-            image: "https://i.ibb.co/317W7sT/secret-face-pack-to-glow-like-korean-500x330.webp",
+            image: "https://i.ibb.co/cYt11nf/remove-freckles-using-elovera-500x330.webp",
             link: "/blog/first-post"
         },
         {
@@ -37,88 +40,113 @@ const Blog = () => {
     ];
 
     return (
-        <div className="mx-20 mt-28 p-4">
-
-            <h1 className="text-3xl text-center text-black mt-2 font-bold mb-2">Our Blog</h1>
-            <div className="flex flex-wrap">
+        <div className="container lg:max-w-7xl mx-auto p-5">
+            <h1 className="text-4xl text-center text-gray-800 font-bold mb-12">Our Blog</h1>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Left Sidebar */}
-                <div className="w-full lg:w-1/4 p-4">
-                    <div className="sticky top-4 space-y-4">
-                        <div className="border p-4 rounded">
-                            <h2 className="text-xl font-bold mb-2">Recent Posts</h2>
-                            <ul>
-                                {blogPosts.map((news, index) => (
-                                    <li key={index} className="mb-2">
-                                        <button onClick={() => handleReadMore(news.id)} className="text-yellow-500 hover:text-yellow-600">{news.title}</button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                        <div className="border p-4 rounded">
-                            <h2 className="text-xl font-bold mb-2">Recent Comments</h2>
-                            <p>No comments yet.</p>
-                        </div>
-                        <div className="border p-4 rounded">
-                            <h2 className="text-xl font-bold mb-2">Search</h2>
-                            <input type="text" placeholder="Search..." className="w-full p-2 border rounded"/>
+                <div className="lg:col-span-3 space-y-8">
+                    <div className="bg-white p-6 rounded-xl shadow-md">
+                        <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                            <FaSearch className="text-primary" />
+                            Search
+                        </h2>
+                        <div className="relative">
+                            <input 
+                                type="text" 
+                                placeholder="Search articles..." 
+                                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            />
+                            <FaSearch className="absolute left-3 top-4 text-gray-400" />
                         </div>
                     </div>
-                </div>
-                {/* Main Content */}
-                <div className="w-full lg:w-1/2 p-4">
-                    <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-1">
-                        {blogPosts.map((news, index) => (
-                            <div key={index} className="border rounded-lg overflow-hidden shadow-lg">
-                               <Image className="w-full h-48 object-cover" width={800} height={400} src={news.image} alt={news.title} />
 
-                                <div className="p-4">
-                                    <h2 className="text-xl font-bold mb-2">{news.title}</h2>
-                                    <p className="text-gray-600 mb-4">{news.date}</p>
-                                    <p className="text-gray-800">{news.description}</p>
-                                    <button onClick={() => handleReadMore(news.id)}
-                                        href={news.link} 
-                                        className="block mt-4 text-yellow-500 hover:text-yellow-600 font-bold"
+                    <div className="bg-white p-6 rounded-xl shadow-md">
+                        <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                            <FaFolderOpen className="text-primary" />
+                            Categories
+                        </h2>
+                        <ul className="space-y-3">
+                            {["চুলের যত্ন", "ত্বকের যত্ন", "মাজুফল", "লিপবাম"].map((category, index) => (
+                                <li key={index}>
+                                    <button className="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-gray-700 hover:text-primary">
+                                        {category}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+
+                {/* Main Content */}
+                <div className="lg:col-span-6">
+                    <div className="grid gap-8">
+                        {blogPosts.map((news, index) => (
+                            <article key={index} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                                <div className="relative h-56 sm:h-64">
+                                
+                                     <Image
+                                        className="object-cover h-48 w-full" // Ensures the image covers the area without stretching
+                                        src={news.image} 
+                                        alt={news.title}
+                                        layout="fill" // Fills the parent container
+                                    />
+                                </div>
+                                <div className="p-6">
+                                    <div className="flex items-center text-sm text-gray-500 mb-3">
+                                        <FaCalendarAlt className="mr-2" />
+                                        {news.date}
+                                    </div>
+                                    <h2 className="text-2xl font-bold mb-3 text-gray-800">{news.title}</h2>
+                                    <p className="text-gray-600 mb-4">{news.description}</p>
+                                    <button
+                                        onClick={() => handleReadMore(news.id)}
+                                        className="inline-flex items-center text-primary font-medium hover:text-primary-dark transition-colors"
                                     >
                                         Read More
+                                        <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                        </svg>
                                     </button>
                                 </div>
-                            </div>
+                            </article>
                         ))}
                     </div>
                 </div>
+
                 {/* Right Sidebar */}
-                <div className="w-full lg:w-1/4 p-4">
-                    <div className="sticky top-4 space-y-4">
-                        <div className="border p-4 rounded">
-                            <h2 className="text-xl font-bold mb-2">Popular Tags</h2>
-                            <div className="flex flex-wrap">
-                                <span className="bg-gray-200 text-gray-700 px-3 py-1 m-1 rounded-full">Tag 1</span>
-                                <span className="bg-gray-200 text-gray-700 px-3 py-1 m-1 rounded-full">Tag 2</span>
-                                <span className="bg-gray-200 text-gray-700 px-3 py-1 m-1 rounded-full">Tag 3</span>
-                                <span className="bg-gray-200 text-gray-700 px-3 py-1 m-1 rounded-full">Tag 4</span>
-                                {/* Add more tags as needed */}
-                            </div>
+                <div className="lg:col-span-3 space-y-8">
+                    <div className="bg-white p-6 rounded-xl shadow-md">
+                        <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                            <FaTags className="text-primary" />
+                            Popular Tags
+                        </h2>
+                        <div className="flex flex-wrap gap-2">
+                            {["Skincare", "Haircare", "Beauty", "Tips"].map((tag, index) => (
+                                <button
+                                    key={index}
+                                    className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm hover:bg-primary hover:text-white transition-colors"
+                                >
+                                    #{tag}
+                                </button>
+                            ))}
                         </div>
-                        <div className="border p-4 rounded">
-                            <h2 className="text-xl font-bold mb-2">Archives</h2>
-                            <ul>
-                                <li><a href="#" className="text-yellow-500 hover:text-yellow-600">July 2024</a></li>
-                                <li><a href="#" className="text-yellow-500 hover:text-yellow-600">June 2024</a></li>
-                                <li><a href="#" className="text-yellow-500 hover:text-yellow-600">May 2024</a></li>
-                                <li><a href="#" className="text-yellow-500 hover:text-yellow-600">April 2024</a></li>
-                                {/* Add more archives as needed */}
-                            </ul>
-                        </div>
-                        <div className="border p-4 rounded">
-                            <h2 className="text-xl font-bold mb-2">Categories</h2>
-                            <ul>
-                                <li><a href="#" className="text-yellow-500 hover:text-yellow-600">চুলের যত্ন</a></li>
-                                <li><a href="#" className="text-yellow-500 hover:text-yellow-600">ত্বকের যত্ন</a></li>
-                                <li><a href="#" className="text-yellow-500 hover:text-yellow-600">মাজুফল</a></li>
-                                <li><a href="#" className="text-yellow-500 hover:text-yellow-600">লিপবাম</a></li>
-                                {/* Add more categories as needed */}
-                            </ul>
-                        </div>
+                    </div>
+
+                    <div className="bg-white p-6 rounded-xl shadow-md">
+                        <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                            <FaCalendarAlt className="text-primary" />
+                            Archives
+                        </h2>
+                        <ul className="space-y-3">
+                            {["July 2024", "June 2024", "May 2024", "April 2024"].map((month, index) => (
+                                <li key={index}>
+                                    <button className="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-gray-700 hover:text-primary">
+                                        {month}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </div>
             </div>

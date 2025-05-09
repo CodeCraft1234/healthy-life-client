@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image'; // Import Image from next/image
 
 const products = [
-    { id: 1, image: 'https://i.ibb.co/D7dm8F2/hair-oil.webp', title: 'Shine Your Hair', description: '* one Order call away', buttonText: '100% ORGANIC', buttonClass: 'bg-yellow-400' },
-    { id: 2, image: 'https://i.ibb.co/Df7xYfx/hair-pack.webp', title: 'Organic FacePack', description: 'For Online Orders Click Here.', buttonText: 'TOP SELLING', buttonClass: 'bg-yellow-400' },
-    { id: 3, image: 'https://i.ibb.co/Bz6dv2B/pacepack.webp', title: 'Organic Hair pack', description: 'For Online Orders in Wednesdays.', buttonText: 'BEST PRODUCT', buttonClass: 'bg-blue-400' },
-    { id: 4, image: 'https://i.ibb.co/HzJCKzN/drandraf-pack.webp', title: 'Secret Body pack', description: 'Double Sauce', buttonText: 'WHITE TONE', buttonClass: 'bg-white text-black' }
+    { id: 1, image: 'https://i.ibb.co/dmkRwfc/Whats-App-Image-2024-11-20-at-16-48-49-1b7a7501.jpg', title: 'Shine Your Hair', description: '* one Order call away', buttonText: '100% ORGANIC', buttonClass: 'bg-yellow-400' },
+    { id: 2, image: 'https://i.ibb.co/4VBbxc7/Whats-App-Image-2024-11-20-at-16-48-48-69e3e0c8.jpg', title: 'Organic FacePack', description: 'For Online Orders Click Here.', buttonText: 'TOP SELLING', buttonClass: 'bg-yellow-400' },
+    { id: 3, image: 'https://i.ibb.co/tLnT9QL/Whats-App-Image-2024-11-20-at-16-48-46-5ebc8b8a.jpg', title: 'Organic Hair pack', description: 'For Online Orders in Wednesdays.', buttonText: 'BEST PRODUCT', buttonClass: 'bg-blue-400' },
+    { id: 4, image: 'https://i.ibb.co/KVD05Xq/Whats-App-Image-2024-11-20-at-16-48-47-45be4eeb.jpg', title: 'Secret Body pack', description: 'Double Sauce', buttonText: 'WHITE TONE', buttonClass: 'bg-white text-black' }
 ];
 
 const OrganicProduct = () => {
@@ -18,7 +18,7 @@ const OrganicProduct = () => {
     };
 
     return (
-        <div className="mx-5 mt-28 sm:mx-10 md:mx-16 lg:mx-28 grid gap-5 my-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+        <div className="container lg:max-w-7xl mx-auto p-5 grid gap-5 my-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
             {/* Left side large image */}
             <div className="relative h-full lg:col-span-2">
                 <div className="relative w-full h-[300px] md:h-[350px] lg:h-[420px]">

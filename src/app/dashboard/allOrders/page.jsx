@@ -15,7 +15,7 @@ const AllOrders = () => {
 
   const fetchOrders = useCallback(async () => {
     try {
-      const response = await axios.get("https://shokher-bazar.vercel.app/orders");
+      const response = await axios.get("https://shokherbazar-server-three.vercel.app/orders");
       setOrders(response.data);
     } catch (error) {
       console.error("Error fetching orders:", error);
@@ -39,7 +39,7 @@ const AllOrders = () => {
 
     if (result.isConfirmed) {
       try {
-        await axios.delete(`https://shokher-bazar.vercel.app/orders/${orderId}`);
+        await axios.delete(`https://shokherbazar-server-three.vercel.app/orders/${orderId}`);
         toast.success('Order cancelled successfully');
         fetchOrders(); // Refetch orders after canceling
       } catch (error) {
@@ -55,7 +55,7 @@ const AllOrders = () => {
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
-      await axios.patch(`https://shokher-bazar.vercel.app/orders/${orderId}`, { status: newStatus });
+      await axios.patch(`https://shokherbazar-server-three.vercel.app/orders/${orderId}`, { status: newStatus });
       toast.success("Order status updated successfully");
       fetchOrders(); // Refetch orders after updating status
     } catch (error) {

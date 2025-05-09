@@ -2,16 +2,15 @@
 
 import { Inter } from "next/font/google";
 import { useState, useContext, useEffect } from "react";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaBars } from "react-icons/fa";
 import { useRouter } from "next/navigation";
-import Dashboard from "@/Components/Dashboard/Dashbord"; // Correct path to Dashboard component
+import Dashboard from "@/Components/Dashboard/Dashbord";
 import { AuthContext } from "@/Components/AuthProvider";
-
 
 const inter = Inter({ subsets: ["latin"] });
 
 export default function DashboardLayout({ children }) {
-  const { user, loading } = useContext(AuthContext); // Assuming 'loading' is provided by AuthContext
+  const { user, loading } = useContext(AuthContext);
   const [showSidebar, setShowSidebar] = useState(false);
   const router = useRouter();
 
@@ -19,12 +18,12 @@ export default function DashboardLayout({ children }) {
 
   useEffect(() => {
     if (!loading && !user?.email) {
-      router.push("/login"); // Redirect to login page if not authenticated
+      router.push("/login");
     }
   }, [user, loading, router]);
 
   if (loading) {
-    return <div>Loading...</div>; // Display loading while fetching user data
+    return <div>Loading...</div>;
   }
 
   if (!user?.email) {
@@ -32,25 +31,27 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className={inter.className}>
-      <div className="flex relative">
-        {/* Sidebar */}
-        <div className="absolute md:static lg:w-auto grid top-0 gap-8 lg:gap-8 z-10">
-          <Dashboard showSidebar={showSidebar} />
-          <div
-            className="absolute right-0 top-0 text-right lg:hidden"
-            onClick={toggleSidebar}
-          >
-            <button className="bg-black text-white p-2 md:hidden">
-              {showSidebar && <FaArrowLeft />}
-            </button>
-          </div>
-        </div>
+    <div className={`${inter.className} flex h-screen`}>
+      {/* Sidebar */}
+      <div
+        className={`fixed inset-y-0 left-0 bg-white shadow-lg transform ${
+          showSidebar ? "translate-x-0" : "-translate-x-full"
+        } transition-transform duration-300 ease-in-out md:static md:translate-x-0 md:w-48 z-10`}
+      >
+        <Dashboard showSidebar={showSidebar} />
+      </div>
 
-        {/* Main content */}
-        <div className="bg-gray-200 mx-5 my-5 lg:ml-48 min-h-screen rounded-lg w-full lg:col-span-2">
-          <main>{children}</main>
-        </div>
+      {/* Sidebar Toggle Button (Visible on Mobile) */}
+      <button
+        className="fixed top-4 left-4 z-20 bg-black text-white p-2 rounded md:hidden"
+        onClick={toggleSidebar}
+      >
+        {showSidebar ? <FaArrowLeft /> : <FaBars />}
+      </button>
+
+      {/* Main Content */}
+      <div className="flex-1  lg:ml-20 rounded-lg overflow-auto">
+        <main>{children}</main>
       </div>
     </div>
   );

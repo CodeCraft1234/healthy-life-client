@@ -1,29 +1,19 @@
-'use client'
-import { useState, useEffect } from "react";
-import axios from "axios"; // Optional: Use axios or fetch for API calls
+import { useQuery } from "@tanstack/react-query"
+import useAxiosPublic from "./useAxiosPublic"
 
-const useCategory = () => {
-  const [category, setCategory] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const useCategory= () => {
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await axios.get("https://shokher-bazar.vercel.app/category");
-        setCategory(response.data); // Assuming response.data is the array of products
-      } catch (err) {
-        setError(err.message || "Error fetching products");
-      } finally {
-        setLoading(false);
-      }
-    };
+    const AxiosPublic=useAxiosPublic()
+    const { refetch, data: category=[]}=useQuery({
+        queryKey:['category'],
+        queryFn: async () => {
+            const res=await AxiosPublic.get(`/category`)
+            return res.data
+        }
+    })
+        console.log(category)
+        return [category,refetch]
 
-    fetchProducts();
-  }, []); 
-  console.log(category);
-
-  return category;
-};
+}
 
 export default useCategory;

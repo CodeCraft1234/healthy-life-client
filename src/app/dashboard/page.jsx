@@ -14,7 +14,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const res = await fetch(`https://shokher-bazar.vercel.app/orders`);
+        const res = await fetch(`https://shokherbazar-server-three.vercel.app/orders`);
         if (!res.ok) throw new Error('Failed to fetch orders');
         const data = await res.json();
         setOrders(data);
@@ -29,7 +29,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`https://shokher-bazar.vercel.app/products`);
+        const res = await fetch(`https://shokherbazar-server-three.vercel.app/products`);
         if (!res.ok) throw new Error('Failed to fetch products');
         const data = await res.json();
         setProducts(data);

@@ -1,11 +1,8 @@
 import Login from "@/Components/Login";
 
-
-
-
 const page = () => {
     return (
-        <div className="mt-44">
+        <div className="">
             <Login></Login>
         </div>
     );

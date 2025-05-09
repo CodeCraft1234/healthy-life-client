@@ -44,7 +44,25 @@ const MyCart = () => {
     const updatedCartItems = cartItems.filter((item) => item.id !== id);
     setCartItems(updatedCartItems);
     localStorage.setItem("shokhercart", JSON.stringify(updatedCartItems));
+  
+    // Data Layer Push for Remove Item Event
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "remove_from_cart",
+      ecommerce: {
+        items: cartItems?.map(item => ({
+          item_id: item._id || item.id,
+          item_name: item.title,
+          price: parseFloat(item.price),
+          discount: item.discount ? parseFloat(item.discount) : 0,
+          quantity: item.quantity || 1,
+          item_brand: item.brand,
+          item_category: item.category
+        })).filter(item => item.item_id !== id)  // Filter out the deleted item
+      }
+    });
   };
+  
 
   const handleDeliveryChange = (charge) => {
     setDeliveryCharge(charge);
@@ -54,56 +72,76 @@ const MyCart = () => {
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
     const orderId = `DN${Math.floor(Math.random() * 1000) + 500}`;
-
-    const englishDate = new Date()
-
+    const englishDate = new Date();
+  
     const orderData = {
-        name,
-        phone,
-        address,
-        cartItems,
-        deliveryCharge,
-        subTotal,
-        totalAmount,
-        orderId,
-        status:"New",
-        date: englishDate 
+      name,
+      phone,
+      address,
+      cartItems,
+      deliveryCharge,
+      subTotal,
+      totalAmount,
+      orderId,
+      status: "New",
+      date: englishDate
     };
-
-    // Post data to AxiosPublic
+  
     AxiosPublic.post('/orders', orderData)
-        .then(res => {
-            console.log(res.data);
-
-            localStorage.removeItem("shokhercart");
-
-            let myOrders = JSON.parse(localStorage.getItem("my_orders")) || [];
-            myOrders.push(orderData);
-            localStorage.setItem("my_orders", JSON.stringify(myOrders));
-
-            Swal.fire({
-                icon: "success",
-                title: "Success!",
-                text: "Your order has been successfully placed. Our staff will contact you soon.",
-                showConfirmButton: false,
-                timer: 4000
-            });
-
-            router.push("/orderSuccess", {
-                state: { orderId, totalAmount },
-            });
-        })
-        .catch(err => {
-            console.error("Error occurred while placing order:", err);
-            Swal.fire({
-                icon: "error",
-                title: "Error!",
-                text: "Failed to place order. Please try again later.",
-                showConfirmButton: true,
-            });
+      .then(res => {
+        console.log(res.data);
+  
+        // Data Layer Push
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: "purchase",
+          ecommerce: {
+            transaction_id: orderId,
+            value: totalAmount,
+            currency: "BDT",
+            shipping: deliveryCharge,
+            tax: 0,
+            items: cartItems?.map(item => ({
+              item_id: item._id || item.id,
+              item_name: item.title,
+              price: parseFloat(item.price),
+              discount: item.discount ? parseFloat(item.discount) : 0,
+              quantity: item.quantity || 1,
+              item_brand: item.brand,
+              item_category: item.category
+            }))
+          }
         });
-}
-
+  
+        localStorage.removeItem("shokhercart");
+  
+        let myOrders = JSON.parse(localStorage.getItem("my_orders")) || [];
+        myOrders.push(orderData);
+        localStorage.setItem("my_orders", JSON.stringify(myOrders));
+  
+        Swal.fire({
+          icon: "success",
+          title: "Success!",
+          text: "Your order has been successfully placed. Our staff will contact you soon.",
+          showConfirmButton: false,
+          timer: 4000
+        });
+  
+        router.push("/orderSuccess", {
+          state: { orderId, totalAmount },
+        });
+      })
+      .catch(err => {
+        console.error("Error occurred while placing order:", err);
+        Swal.fire({
+          icon: "error",
+          title: "Error!",
+          text: "Failed to place order. Please try again later.",
+          showConfirmButton: true,
+        });
+      });
+  };
+  
 
   
   
@@ -118,7 +156,7 @@ const MyCart = () => {
 
   
   return (
-    <div className="  mx-8 ">
+    <div className=" container lg:max-w-7xl mx-auto p-5 ">
 
       {
         cartItems.length === 0 ? <div className="bg-white flex justify-center items-center p-6 min-h-screen rounded-lg shadow-lg text-center">
@@ -227,6 +265,7 @@ const MyCart = () => {
 
         <div className="bg-gray-100 p-6 ">
           <table className="w-full text-black mb-4 border-collapse">
+            
             <thead>
               <tr>
                 <th className="border p-2 text-left">Product</th>
@@ -236,6 +275,7 @@ const MyCart = () => {
                 <th className="border p-2 text-left">Delete</th>
               </tr>
             </thead>
+
             <tbody>
               {cartItems.map((cart) => (
                 <tr key={cart._id}>

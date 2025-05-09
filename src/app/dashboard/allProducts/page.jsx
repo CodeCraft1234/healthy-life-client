@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Swal from 'sweetalert2';
 import useCategory from '@/Components/Hook/useCategory';
+import useProducts from '@/Components/Hook/useProduct';
 
 
 const truncateText = (text, limit) => {
@@ -14,25 +15,10 @@ const truncateText = (text, limit) => {
 };
 
 const AllProduct = () => {
-    const [products, setProducts] = useState([]);
+  const  [products,loading,refetch]  = useProducts();
     const [activeTab, setActiveTab] = useState('All');
-    const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        fetchProducts(); // Fetch products on initial render
-    }, []);
 
-    const fetchProducts = async () => {
-        setLoading(true); // Set loading to true before fetching
-        try {
-            const response = await axios.get('https://shokher-bazar.vercel.app/products');
-            setProducts(response.data);
-        } catch (error) {
-            console.error('Error fetching the products:', error);
-        } finally {
-            setLoading(false); // Set loading to false after fetching
-        }
-    };
 
     const filteredProducts = activeTab === 'All' ? products : products.filter(product => product.category === activeTab);
 
@@ -47,7 +33,7 @@ const AllProduct = () => {
             confirmButtonText: "Yes, delete product",
         }).then((result) => {
             if (result.isConfirmed) {
-                axios.delete(`https://shokher-bazar.vercel.app/products/${id}`)
+                axios.delete(`https://shokherbazar-server-three.vercel.app/products/${id}`)
                     .then((res) => {
                         if (res.data.deletedCount > 0) {
                             Swal.fire({
@@ -55,7 +41,7 @@ const AllProduct = () => {
                                 text: "Your product has been deleted.",
                                 icon: "success",
                             });
-                            fetchProducts(); // Refetch products after deletion
+                          refetch()
                         }
                     })
                     .catch(error => {
@@ -65,18 +51,13 @@ const AllProduct = () => {
         });
     };
 
-    const category = useCategory()
-
-    if (loading) {
-        return <div className="text-center mt-20">Loading...</div>;
-    }
-
+    const [category] = useCategory()
 
 
     return (
         <div className="container mx-auto p-5">
             <h2 className="text-2xl text-black font-bold mb-6 text-center">Our Beauty Products</h2>
-            <div className="flex justify-center mb-6">
+            <div className="grid lg:grid-cols-6  gap-3 grid-cols-3 justify-center items-center mb-6">
           
                 {category.map(category => (
                     <button
@@ -91,7 +72,7 @@ const AllProduct = () => {
             {filteredProducts.length === 0 ? (
                 <div className="text-center text-red-500 text-xl">No data available</div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-4 gap-5">
                 {filteredProducts.map((product) => (
                   <div
                     key={product?._id}
@@ -101,12 +82,14 @@ const AllProduct = () => {
                       <Link href={`/productDetails/${product?._id || id}`}>
                         <div className="relative w-full h-48">
                           {/* Fixed height for image container */}
+
                           <Image
-    className="object-cover h-48 w-full" // Ensures the image covers the area without stretching
-    src={product.image}
-    alt={product.title}
-    layout="fill" // Fills the parent container
-/>
+                       className="object-cover h-48 w-full" // Ensures the image covers the area without stretching
+                       src={product.image}
+                       alt={product.title}
+                       layout="fill" // Fills the parent container
+                        />
+
                         </div>
                       </Link>
                     </div>

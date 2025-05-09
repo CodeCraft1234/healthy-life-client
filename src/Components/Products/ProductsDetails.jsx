@@ -1,39 +1,42 @@
 'use client';
 
 import { useState, useEffect } from 'react'; 
-import { FaPhoneAlt, FaRegUserCircle } from "react-icons/fa";
-import { useRouter } from 'next/navigation';
+import { FaPhoneAlt, FaRegUserCircle, FaSpinner } from "react-icons/fa";
+import { usePathname, useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
-import ProductCard from '../Shared/ProductsCard';
 import Image from 'next/image';
 import axios from 'axios';
 import Link from 'next/link';
 import useNumbers from '../Hook/useNumber';
+import ReactPlayer from 'react-player';
+import useProductDetails from '../Hook/useProductDetails';
+import useProducts from '../Hook/useProduct';
+import useFeedbacks from '../Hook/useFeedbacks';
 
 const ProductDetails = ({ params }) => {
     const { productId } = params;
-    const [product, setProduct] = useState(null);
-    const [selectedImage, setSelectedImage] = useState(null); 
-    const [feedbacks,setFeedback]=useState()
+    const { productDetails , refetch } = useProductDetails(productId);
+
+    console.log(productDetails);
+    const [selectedImage, setSelectedImage] = useState(productDetails?.image);
+    const [additionalImages, setAdditionalImages] = useState(productDetails?.additionalImages); 
+   console.log(productDetails?.additionalImages);
     const [feed, setFeed] = useState([]);
     const [selectedRating, setSelectedRating] = useState(0);
     const [averageRating, setAverageRating] = useState(0);
     const [totalRatings, setTotalRatings] = useState(0);
     const router = useRouter();
-    const [products,setProducts] = useState();
-    const [related, setRelated] = useState([]);
-
+    const  [products]  = useProducts();
+    const  [feedbacks]  = useFeedbacks();
 
     const [deliveryCharge, setDeliveryCharge] = useState(100);
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
     const [address, setAddress] = useState("");
-
     const [showFull, setShowFull] = useState(false);
-
-
     const logo = useNumbers();
    const [latestLogo, setLatestLogo] = useState(null);
+
 useEffect(() => {
   if (logo && logo.length > 0) {
     const sortedLogo = [...logo].sort(
@@ -47,25 +50,10 @@ useEffect(() => {
     useEffect(() => {
         const fetchProduct = async () => {
             try {
-                const res = await fetch(`https://modhuwala-server.vercel.app/products/${productId}`, { cache: 'no-store' });
-                if (!res.ok) {
-                    throw new Error('Failed to fetch product data');
-                }
-                const productData = await res.json();
-                setProduct(productData);
-                setSelectedImage(productData.image); 
     
-                const ress = await fetch(`https://modhuwala-server.vercel.app/feedbacks`);
-                const data = await ress.json();
-                setFeedback(data);
-    
-                const resss = await fetch(`https://modhuwala-server.vercel.app/products`);
-                const dataa = await resss.json();
-                setProducts(dataa);
-                  
+                const data = feedbacks
                 const filteredFeed = data.filter(feedback => feedback.id === productId);
                 setFeed(filteredFeed);
-                console.log(data, filteredFeed);
     
                 if (data && filteredFeed.length > 0) {
                     const totalRatings = filteredFeed.length;
@@ -75,26 +63,14 @@ useEffect(() => {
                     setAverageRating(averageRating);
                 }
     
-                const filtered = dataa
-                    .filter(product => product.category === productData.category)
-                    .sort((a, b) => new Date(b.date) - new Date(a.date)) 
-                    .slice(0, 10); // Get the latest 10 products
-                setRelated(filtered);
             } catch (err) {
                 console.error(err);
             }
         };
     
         fetchProduct();
-    }, [productId, feedbacks, products, product?.category]);
+    }, [productId, feedbacks, products, productDetails?.category]);
     
-
-    if (!product) {
-        return <p>Loading...</p>;
-    }
-
-   
-    const { image, discount, subImages, price,category, brand, short, title, _id } = product;
     //////////////////////////////////////////////////////////////////////////
 
   const handleRatingClick = (rating) => {
@@ -107,13 +83,12 @@ useEffect(() => {
     const submissionDate = new Date().toISOString().split("T")[0];
 
     const body = {
-      id:_id,
+      id:productDetails?._id,
       textarea: textareaValue,
       rating: selectedRating,
       submissionDate, // Just the date without time
     };
-    console.log(body)
-    fetch("https://modhuwala-server.vercel.app/feedbacks", {
+    fetch("https://shokherbazar-server-three.vercel.app/feedbacks", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -139,35 +114,10 @@ useEffect(() => {
       });
   };
 
-  // Function to handle adding a product to cart
-  const handleCart = (id, title, price, short, image) => {
-    const cartItem = { id, title, price, short, image };
-    let cart = localStorage.getItem("shokhercart");
-
-    try {
-      cart = cart ? JSON.parse(cart) : [];
-    } catch (error) {
-      console.error("Error parsing cart from localStorage:", error);
-      cart = [];
-    }
-
-    cart.push(cartItem);
-    localStorage.setItem("shokhercart", JSON.stringify(cart));
-
-    // Dispatch custom event to update the cart badge
-    const event = new Event('cart-updated');
-    window.dispatchEvent(event);
-
-    // Use the router to navigate
-    router.push("/myCart");
-  };
-
-
   const ratings = [1, 2, 3, 4, 5].map(stars => ({
     stars,
     count: feed.filter(feedback => feedback.rating === stars).length
   }));
-
 
   const handleDeliveryChange = (charge) => {
     setDeliveryCharge(charge);
@@ -176,239 +126,286 @@ useEffect(() => {
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
     const orderId = `DN${Math.floor(Math.random() * 1000) + 500}`;
-
-    const englishDate = new Date()
-
+    const englishDate = new Date();
+  
     const orderData = {
-        name,
-        phone,
-        address,
-        cartItems:product,
-        deliveryCharge,
-        subTotal:parseFloat(price),
-        totalAmount:parseFloat(price) + parseFloat(deliveryCharge),
-        orderId,
-        status:"New",
-        date: englishDate 
+      name,
+      phone,
+      address,
+      cartItems: productDetails,
+      deliveryCharge,
+      subTotal: parseFloat(productDetails?.price),
+      totalAmount: parseFloat(productDetails?.price) + parseFloat(productDetails?.deliveryCharge),
+      orderId,
+      status: "New",
+      date: englishDate
     };
-
-    axios.post('https://modhuwala-server.vercel.app/orders', orderData)
-        .then(res => {
-
-            localStorage.removeItem("shokhercart");
-
-            let myOrders = JSON.parse(localStorage.getItem("my_orders")) || [];
-            myOrders.push(orderData);
-            localStorage.setItem("my_orders", JSON.stringify(myOrders));
-
-            Swal.fire({
-                icon: "success",
-                title: "Success!",
-                text: "Your order has been successfully placed. Our staff will contact you soon.",
-                showConfirmButton: false,
-                timer: 1000
-            });
-
-            router.push("/orderSuccess", {
-                state: { orderId, totalAmount:parseFloat(price) + parseFloat(deliveryCharge) },
-            });
-        })
-        .catch(err => {
-            console.error("Error occurred while placing order:", err);
-            Swal.fire({
-                icon: "error",
-                title: "Error!",
-                text: "Failed to place order. Please try again later.",
-                showConfirmButton: true,
-            });
+  
+    axios.post('https://shokherbazar-server-three.vercel.app/orders', orderData)
+      .then(res => {
+        // 1. Clear cart from localStorage
+        localStorage.removeItem("shokhercart");
+  
+        // 2. Save to local my_orders
+        let myOrders = JSON.parse(localStorage.getItem("my_orders")) || [];
+        myOrders.push(orderData);
+        localStorage.setItem("my_orders", JSON.stringify(myOrders));
+  
+        // 3. Fire SweetAlert
+        Swal.fire({
+          icon: "success",
+          title: "Success!",
+          text: "Your order has been successfully placed. Our staff will contact you soon.",
+          showConfirmButton: false,
+          timer: 1000
         });
-}
+  
+        // 4. Push dataLayer ecommerce purchase event
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: "purchase",
+          ecommerce: {
+            transaction_id: orderId,
+            value: orderData.totalAmount,
+            currency: "BDT",
+            items: Array.isArray(orderData.cartItems)
+              ? orderData.cartItems.map(item => ({
+                  item_id: item._id || item.id,
+                  item_name: item.title,
+                  price: parseFloat(item.price),
+                  quantity: item.quantity || 1
+                }))
+              : [{
+                  item_id: orderData.cartItems._id || orderData.cartItems.id,
+                  item_name: orderData.cartItems.title,
+                  price: parseFloat(orderData.cartItems.price),
+                  quantity: orderData.cartItems.quantity || 1
+                }]
+          }
+        });
+  
+        // 5. Navigate to success page
+        router.push("/orderSuccess", {
+          state: {
+            orderId,
+            totalAmount: orderData.totalAmount
+          }
+        });
+      })
+      .catch(err => {
+        console.error("Error occurred while placing order:", err);
+        Swal.fire({
+          icon: "error",
+          title: "Error!",
+          text: "Failed to place order. Please try again later.",
+          showConfirmButton: true,
+        });
+      });
+  };
+  
+
+const words = productDetails?.short ? productDetails.short.split(' ') : [];
+const displayedText = showFull
+  ? productDetails?.short || '' // Ensure it's a valid string
+  : words.slice(0, 50).join(' ') + (words.length > 50 ? '...' : '');
+
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!productDetails || !productDetails.title) return; // Make sure data is ready
+  
+    const product = {
+      id: productDetails._id || productDetails.id,
+      title: productDetails.title,
+      brand: productDetails.brand || "শখের বাজার",
+      category: productDetails.category,
+      price: parseFloat(productDetails.price),
+      discount: productDetails.discount || 0,
+      image: productDetails.image,
+      link: productDetails.link || "", // optional
+      currentTime: new Date().toISOString(),
+    };
+  
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "pageview",
+      page: pathname,
+      items: [product],
+    });
+  }, [pathname, productDetails]);
+  
+  
 
 
-
-// Split the text into words and take only the first 50 if not showing the full text
-const words = short.split(' ');
-const displayedText = showFull ? short : words.slice(0, 50).join(' ') + (words.length > 50 ? '...' : '');
+  if (!productDetails) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <FaSpinner className="text-red-500 text-4xl animate-spin" />
+      </div>
+    );
+  }
 
     return (
-        <div className="mt-0 mx-10">
-            <div className="overflow-hidden">
-                <div className="grid grid-cols-1 lg:grid-cols-2">
+        <div className="mt-0 px-5 container lg:max-w-7xl mx-auto ">
+          <div className="overflow-hidden">
+  <div className="flex flex-col lg:grid lg:grid-cols-5 gap-5">
 
-                    {/* Right side with selected image */}
-                    <div className=" ml-3   items-center">
-                    <Image
-    src={selectedImage}
-    alt="Selected"
-    className="w-full h-72 rounded-lg md:h-[450px] lg:h-[500px] border-2 bg-gray-500 border-gray-300"
-    width={500}
-    height={500}
-/>
-                    </div>
+    {/* Image Section */}
+    <div className="order-1 lg:col-span-2">
+      <Image
+        src={productDetails?.image}
+        alt="Selected"
+        className="w-full h-72 rounded-lg md:h-[450px] lg:h-[500px] border-2 bg-gray-500 border-gray-300"
+        width={500}
+        height={500}
+      />
+    </div>
 
-                    {/* Product details */}
-                    <div className=" ">
-                        <div className="p-4">
-                            <h2 className="font-bold text-black text-lg mb-2">{title}</h2>
-                            <p><span className="font-bold text-xl text-red-600">Description</span></p>
-                            <div>
-            <p className="text-justify mb-4 bg-white" dangerouslySetInnerHTML={{ __html: displayedText }}></p>
-            {words.length > 50 && (
-                <button 
-                    className="text-blue-500 underline" 
-                    onClick={() => setShowFull(!showFull)}
-                >
-                    {showFull ? 'Show Less' : 'Show All'}
-                </button>
-            )}
+    {/* Video Section */}
+    <div className="order-2 lg:col-span-5 lg:order-3">
+      <div className="relative aspect-video lg:h-[500px] rounded-xl overflow-hidden w-full">
+        <ReactPlayer
+          url={productDetails?.link}
+          width="100%"
+          height="100%"
+          controls
+          className="absolute w-full  top-0 left-0"
+        />
+      </div>
+    </div>
+
+    {/* Description + Product Details */}
+    <div className="order-3 lg:col-span-3 lg:order-2">
+      <div className="py-5">
+        <h2 className="font-bold text-black text-lg mb-2">{productDetails?.title}</h2>
+        <p><span className="font-bold text-xl text-red-600">Description</span></p>
+        <div>
+          <p className="text-justify mb-4 bg-white" dangerouslySetInnerHTML={{ __html: displayedText }}></p>
+          {words.length > 50 && (
+            <button
+              className="text-blue-500 underline"
+              onClick={() => setShowFull(!showFull)}
+            >
+              {showFull ? 'Show Less' : 'Show All'}
+            </button>
+          )}
         </div>
-                            <div className="flex py-5 justify-start gap-5">
-                                <h1>Brand: <span className="text-blue-500 font-bold">{brand}</span></h1>
-                                <h1>Sold by: <span className="text-blue-500 font-bold">{brand} Official</span></h1>
-                            </div>
-                            <div className="flex border-t border-b border-gray-400 py-5 justify-start gap-9 items-center">
-                                <p className="font-bold text-3xl text-red-500">৳ {price}</p>
-                                <p className="line-through text-2xl text-gray-500">৳ {parseFloat(price) + (price * discount / 100)}</p>
-                                {discount > 0 && (
-                                    <div className="p-1 bg-red-500 text-white rounded-lg">New</div>
-                                )}
-                            </div>
-                            {/* <div className="flex py-5 justify-start gap-9">
-                            <button
-    onClick={() => handleCart(_id, title, price, short, image)}
-    className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-1/2"
->
-    <span className="mr-2">&#128722;</span> অর্ডার করুন
-</button>
-<button
-    onClick={() => handleCart(_id, title, price, short, image)}
-    className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-1/2"
->
-    Buy now
-</button>
-
-                            </div> */}
-                            <div className="py-3">
-                              <Link href={`tel:+88${latestLogo?.facebookID || ""}`}>
-                              <button className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-full">
-                                    <FaPhoneAlt className="inline-block mr-2" /> কল করতে ক্লিক করুন
-                                </button>
-                              </Link>
-                               
-                            </div>
-
-                            <div className="text-left">
-                                <p className="text-green-500 font-bold">অগ্রিম মূল্য পরিশোধে ৫% ডিসকাউন্ট</p>
-                                <p className="text-blue-500">ঢাকায় সিটির ডেলিভারি খরচ (১-২ দিন) - 60TK</p>
-                                <p className="text-blue-500">ঢাকার বাইরে থেকে হলে ডেলিভারি খরচ (২-৪ দিন) - 100TK</p>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-
-            <div className="bg-gray-100 p-6 mx-4 rounded-lg ">
-          <h2 className="text-lg text-black font-bold  mb-4">
-            অর্ডারটি কনফার্ম করতে আপনার নাম, ঠিকানা, মোবাইল নাম্বার, দিয়ে{" "}
-            <span className="text-red-600">অর্ডার কনফার্ম করুন </span>বাটনে ক্লিক
-            করুন
-          </h2>
-          <form className="space-y-4 text-black " onSubmit={handleOrderSubmit}>
-  <div>
-    <label className="block text-left text-sm font-medium">আপনার নাম</label>
-    <input
-      type="text"
-      placeholder="আপনার নাম"
-      className="w-full p-2 border border-gray-300 rounded bg-white"
-      value={name}
-      onChange={(e) => setName(e.target.value)}
-      required
-    />
-  </div>
-  <div>
-  <label className="block text-sm text-left font-medium">
-    আপনার মোবাইল নাম্বার
-  </label>
-  <input
-    type="number"
-    placeholder="আপনার মোবাইল নাম্বার"
-    className="w-full p-2 border border-gray-300 rounded bg-white"
-    value={phone}
-    onChange={(e) => {
-      const inputPhone = e.target.value;
-      // Remove any non-numeric characters
-      const numericPhone = inputPhone.replace(/\D/g, '');
-      // Limit to 11 digits
-      const limitedPhone = numericPhone.slice(0, 11);
-      // Update state
-      setPhone(limitedPhone);
-    }}
-    required
-  />
-</div>
-
-  <div>
-    <label className="block text-left text-sm font-medium">
-      আপনার সম্পূর্ণ ঠিকানা
-    </label>
-    <input
-      type="text"
-      placeholder="আপনার সম্পূর্ণ ঠিকানা"
-      className="w-full p-2 border border-gray-300 rounded bg-white"
-      value={address}
-      onChange={(e) => setAddress(e.target.value)}
-      required
-    />
-  </div>
-  <div className="space-y-4">
-    <h3 className="text-sm text-black text-left font-medium mb-2">কুরিয়ার চার্জ</h3>
-    <div className="flex flex-col md:flex-row md:space-x-4">
-  <label className={`flex items-center ${deliveryCharge === 100 ? 'bg-green-300' : 'bg-gray-100 hover:bg-gray-200'} transition-colors duration-300 p-4 rounded-lg shadow-md cursor-pointer`}>
-    <input
-      type="radio"
-      name="delivery"
-      checked={deliveryCharge === 100}
-      onChange={() => handleDeliveryChange(100)}
-      className="mr-2 bg-black"
-    />
-    <span className="text-gray-700 font-semibold">
-      ঢাকার বাইরে 100 টাকা
-    </span>
-  </label>
-  <label className={`flex items-center ${deliveryCharge === 60 ? 'bg-green-300' : 'bg-white hover:bg-gray-200'} transition-colors duration-300 p-4 rounded-lg shadow-md cursor-pointer mt-4 md:mt-0`}>
-    <input
-      type="radio"
-      name="delivery"
-      checked={deliveryCharge === 60}
-      onChange={() => handleDeliveryChange(60)}
-      className="mr-2  bg-white"
-    />
-    <span className="text-gray-700 font-semibold">
-      ঢাকার ভিতরে 60 টাকা
-    </span>
-  </label>
-</div>
-
-  </div>
-  <button
-    type="submit"
-    className="w-full bg-red-600 text-white p-2 rounded hover:bg-red-900"
-  >
-    অর্ডার কনফার্ম করুন
-  </button>
-</form>
+        <div className="flex py-5 justify-start gap-5 flex-wrap">
+          <h1>Brand: <span className="text-blue-500 font-bold">{productDetails?.brand}</span></h1>
+          <h1>Sold by: <span className="text-blue-500 font-bold">{productDetails?.brand} Official</span></h1>
+        </div>
+        <div className="flex border-t border-b border-gray-400 py-5 justify-start gap-9 items-center flex-wrap">
+          <p className="font-bold text-3xl text-red-500">৳ {productDetails?.price}</p>
+          <p className="line-through text-2xl text-gray-500">৳ {parseFloat(productDetails?.price) + (productDetails?.price * productDetails?.discount / 100)}</p>
+          {productDetails?.discount > 0 && (
+            <div className="p-1 bg-red-500 text-white rounded-lg">New</div>
+          )}
         </div>
 
-            {/* /////////////////////////////////////////////////////////////////// */}
-            <div>
-            <div className="rounded-lg px-10   bg-white sm:order-2 md:order-2 md:col-span-2 lg:order-2 lg:col-span-2">
+        <div className="py-3">
+          <Link href={`tel:+88${latestLogo?.facebookID || ""}`}>
+            <button className="bg-[#FF7701] text-white font-bold py-2 px-4 rounded-md shadow-md w-full">
+              <FaPhoneAlt className="inline-block mr-2" /> কল করতে ক্লিক করুন
+            </button>
+          </Link>
+        </div>
+
+        <div className="text-left">
+          <p className="text-green-500 font-bold">অগ্রিম মূল্য পরিশোধে ৫% ডিসকাউন্ট</p>
+          <p className="text-blue-500">ঢাকায় সিটির ডেলিভারি খরচ (১-২ দিন) - 60TK</p>
+          <p className="text-blue-500">ঢাকার বাইরে থেকে হলে ডেলিভারি খরচ (২-৪ দিন) - 100TK</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* Order Form at Bottom (mobile & large both) */}
+  <div className="my-5">
+    <div className="rounded-lg flex flex-col">
+      <h2 className="text-lg text-black font-bold mb-4">
+        অর্ডারটি কনফার্ম করতে আপনার নাম, ঠিকানা, মোবাইল নাম্বার, দিয়ে{" "}
+        <span className="text-red-600">অর্ডার কনফার্ম করুন </span>বাটনে ক্লিক করুন
+      </h2>
+      <form className="space-y-4 text-black" onSubmit={handleOrderSubmit}>
+        <div>
+          <label className="block text-left text-sm font-medium">আপনার নাম</label>
+          <input
+            type="text"
+            placeholder="আপনার নাম"
+            className="w-full p-2 border border-gray-300 rounded bg-white"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="block text-sm text-left font-medium">আপনার মোবাইল নাম্বার</label>
+          <input
+            type="number"
+            placeholder="আপনার মোবাইল নাম্বার"
+            className="w-full p-2 border border-gray-300 rounded bg-white"
+            value={phone}
+            onChange={(e) => {
+              const inputPhone = e.target.value;
+              const numericPhone = inputPhone.replace(/\D/g, '').slice(0, 11);
+              setPhone(numericPhone);
+            }}
+            required
+          />
+        </div>
+        <div>
+          <label className="block text-left text-sm font-medium">আপনার সম্পূর্ণ ঠিকানা</label>
+          <input
+            type="text"
+            placeholder="আপনার সম্পূর্ণ ঠিকানা"
+            className="w-full p-2 border border-gray-300 rounded bg-white"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            required
+          />
+        </div>
+        <div className="space-y-4">
+          <h3 className="text-sm text-black text-left font-medium mb-2">কুরিয়ার চার্জ</h3>
+          <div className="flex flex-col md:flex-row md:space-x-4">
+            <label className={`flex items-center ${deliveryCharge === 100 ? 'bg-green-300' : 'bg-gray-100 hover:bg-gray-200'} transition-colors duration-300 p-4 rounded-lg shadow-md cursor-pointer`}>
+              <input
+                type="radio"
+                name="delivery"
+                checked={deliveryCharge === 100}
+                onChange={() => handleDeliveryChange(100)}
+                className="mr-2"
+              />
+              <span className="text-gray-700 font-semibold">ঢাকার বাইরে 100 টাকা</span>
+            </label>
+            <label className={`flex items-center ${deliveryCharge === 60 ? 'bg-green-300' : 'bg-white hover:bg-gray-200'} transition-colors duration-300 p-4 rounded-lg shadow-md cursor-pointer mt-4 md:mt-0`}>
+              <input
+                type="radio"
+                name="delivery"
+                checked={deliveryCharge === 60}
+                onChange={() => handleDeliveryChange(60)}
+                className="mr-2"
+              />
+              <span className="text-gray-700 font-semibold">ঢাকার ভিতরে 60 টাকা</span>
+            </label>
+          </div>
+        </div>
+        <button type="submit" className="w-full bg-red-600 text-white p-2 rounded hover:bg-red-900">
+          অর্ডার কনফার্ম করুন
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+            
+              <div>
+            <div className="rounded-lg    bg-white sm:order-2 md:order-2 md:col-span-2 lg:order-2 lg:col-span-2">
                
                     <div className="">
 
-    <div className="grid lg:grid-cols-4 gap-10 my-3 justify-between   items-center">
-        <div className=" lg:col-span-3 w-full lg:p-4  ">
+    <div className=" gap-10 my-3 ">
+        <div className="  w-full   ">
       <div className="flex items-center mb-2">
         <div className="text-3xl font-semibold text-gray-800">{averageRating.toFixed(1)}</div>
         <div className="ml-2 px-2 py-1 text-lg font-medium text-yellow-500 bg-yellow-100 rounded">
@@ -461,9 +458,9 @@ const displayedText = showFull ? short : words.slice(0, 50).join(' ') + (words.l
         </div>
 
         <div>
-<button className=" bg-red-600 p-2 rounded-lg text-white font-bold" onClick={()=>document.getElementById('my_modal_3').showModal()}>Add Your Review</button>
+<button className=" bg-blue-600 px-4 py-2 rounded-md mt-10 text-white font-bold" onClick={()=>document.getElementById('my_modal_3').showModal()}>Add Your Review</button>
              <dialog id="my_modal_3" className="modal">
-  <div className="modal-box bg-blue-200">
+  <div className="modal-box p-10 rounded-lg bg-blue-200">
     <form method="dialog ">
       {/* if there is a button in form, it will close the modal */}
       <button className="btn btn-sm btn-circle  absolute right-2 top-2">✕</button>
@@ -505,13 +502,13 @@ const displayedText = showFull ? short : words.slice(0, 50).join(' ') + (words.l
             <textarea
               placeholder="Give Your Feedback"
               name="textarea"
-              className="textarea bg-white textarea-bordered textarea-lg w-full max-w-md"
+              className="textarea bg-white rounded-lg p-5 textarea-bordered textarea-lg w-full max-w-md"
             ></textarea>
           </div>
 
           <div className="text-center mt-5">
             <button method="dialog"
-              className="btn btn-outline bg-blue-700 hover:bg-red-600 text-white rounded-lg"
+              className="btn btn-outline p-2 bg-blue-700 hover:bg-red-600 text-white rounded-lg"
               type="submit"
             >
               Submit
@@ -572,18 +569,22 @@ const displayedText = showFull ? short : words.slice(0, 50).join(' ') + (words.l
              </div>
             </div>
 
-            {/* ///////////////////////////////////////////////// */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 my-5">
+  {productDetails?.additionalImages?.map((p, index) => (
+    <div key={index} className="flex justify-center">
+       <Image
+      src={p} // p is the image URL directly
+      alt="Selected"
+      className="w-full h-72 rounded-lg md:h-[450px] lg:h-[500px] border-2 bg-gray-500 border-gray-300"
+      width={500}
+      height={500}
+    />
+    </div>
+  ))}
+</div>
 
-            <div className="mx-4 py-3">
-            <h1 className="text-xl font-bold ">Related Products</h1>
-            <div className="grid grid-cols-2 lg:grid-cols-5 md:grid-cols-4 gap-3">
-            {related.map((item) => (
-                <ProductCard key={item._id} item={item} />
-                  ))}
 
-            </div>
-        </div>
-            
+        
         </div>
     );
 };

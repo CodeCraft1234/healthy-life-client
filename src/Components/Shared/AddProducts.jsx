@@ -19,7 +19,8 @@ const AddProduct = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [short, setDescription] = useState('');
 
-  const category = useCategory()
+  const [category] = useCategory()
+
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -31,11 +32,26 @@ const AddProduct = () => {
   const uploadImage = async (imageFile) => {
     const formData = new FormData();
     formData.append('image', imageFile);
-    const res = await AxiosPublic.post(image_hosting_api, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
-    return res.data.data.display_url;
+  
+    try {
+      const res = await AxiosPublic.post(image_hosting_api, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      console.log('API Response:', res.data); // Log the response
+      
+      let displayUrl = res.data.data.display_url;
+      // Fix the domain issue if needed
+      if (displayUrl.includes('i.ibb.co.com')) {
+        displayUrl = displayUrl.replace('i.ibb.co.com', 'i.ibb.co');
+      }
+      return displayUrl;
+    } catch (error) {
+      console.error('Error uploading image:', error); // Log any errors
+      throw error; // Re-throw the error to handle it elsewhere
+    }
   };
+  
+  
 
   const onSubmit = async (data) => {
     try {
@@ -73,7 +89,7 @@ const AddProduct = () => {
   };
 
   return (
-    <div className="px-4 border border-gray-400 rounded-lg py-3">
+    <div className="px-4 border m-5 border-gray-400 rounded-lg py-3">
       <h2 className="text-3xl font-bold mb-6 text-center text-black">Add Product</h2>
 
       <form className="rounded-lg space-y-8" onSubmit={handleSubmit(onSubmit)}>
@@ -142,7 +158,7 @@ const AddProduct = () => {
             className="mt-1 p-2 select border border-gray-300 select-bordered w-full bg-white  text-base font-medium text-gray-700"
           >
             {
-            category.map(c=><option key={c._id} value={c.categoryName}>{c.categoryName}</option>)
+            category?.map(c=><option key={c._id} value={c.categoryName}>{c.categoryName}</option>)
             }
 
           </select>

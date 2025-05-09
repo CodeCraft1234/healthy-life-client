@@ -93,7 +93,7 @@ const Category = () => {
 
 
   return (
-    <div className='border border-gray-400 rounded-lg' style={{ padding: '20px', maxWidth: '800px', margin: 'auto' }}>
+    <div className='border border-gray-400 m-5 rounded-lg'>
       <div className="my-5 bg-white py-5 px-5 rounded-lg">
         <h2 className="text-xl font-bold mb-4">Add Category</h2>
         <form onSubmit={handlePixelSubmit}>

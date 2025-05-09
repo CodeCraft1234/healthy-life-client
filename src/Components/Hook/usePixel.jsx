@@ -11,7 +11,7 @@ const useProduct = () => {
 
     const fetchProducts = async () => {
       try {
-        const response = await axios.get("https://shokher-bazar.vercel.app/pixel");
+        const response = await axios.get("https://shokherbazar-server-three.vercel.app/pixel");
         setProducts(response.data); // Assuming response.data is the array of products
       } catch (err) {
         setError(err.message || "Error fetching products");
